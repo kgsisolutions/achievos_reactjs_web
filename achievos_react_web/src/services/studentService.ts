@@ -347,6 +347,109 @@ export function resetSampleData() {
   commit(seed())
 }
 
+/* ---------- Education sample data ----------
+   Learning progress is worked out from each student's id, so every
+   student (seeded or added later) gets stable sample numbers without
+   changing what is stored. Replace with the results API later.
+------------------------------------------------------------------- */
+
+/** PG courses a degree student can aim for, by degree course (same list as the registration form). */
+export const HIGHER_STUDIES: Record<string, string[]> = {
+  'B.Sc': ['M.Sc - Mathematics', 'M.Sc - Physics', 'M.Sc - Chemistry', 'M.Sc - Computer Science', 'MCA', 'MBA'],
+  'B.Com': ['M.Com - Accounting & Finance', 'M.Com - Taxation', 'MBA - Finance', 'MBA - Marketing', 'MBA - HR', 'MCA'],
+  BA: ['M.A - History', 'M.A - Economics', 'M.A - English', 'MBA', 'MCA'],
+  BBA: ['MBA - Finance', 'MBA - Marketing', 'MBA - HR', 'MBA - Business Analytics', 'M.Com'],
+  BCA: ['MCA - General', 'MCA - AI', 'MCA - Data Science', 'M.Sc - Computer Science', 'MBA'],
+  BBM: ['MBA', 'PGDM', 'M.Com'],
+}
+
+/** Mock tests in each kit. */
+export const KIT_TESTS: Record<Standard, number> = { '10th': 10, Intermediate: 20, PGMTK: 15, 'NSDC Degree': 12 }
+
+/** Score a learner needs in the 10th test to qualify for the scholarship. */
+export const SCHOLARSHIP_CUTOFF = 75
+
+export function subjectsFor(standard: Standard, course = ''): string[] {
+  if (standard === '10th') return ['Mathematics', 'Science', 'Social Studies', 'English']
+  if (standard === 'Intermediate') return course === 'BiPC' ? ['Botany', 'Zoology', 'Physics', 'Chemistry'] : ['Mathematics', 'Physics', 'Chemistry']
+  if (standard === 'PGMTK') return ['Quantitative Aptitude', 'Analytical Reasoning', 'English', 'Subject Knowledge']
+  return ['Quantitative Aptitude', 'Reasoning', 'Communication', 'Domain Skills']
+}
+
+// Typical average per subject, so some subjects come out weaker than others.
+const SUBJECT_BASE: Record<string, number> = {
+  Mathematics: 57, Science: 66, 'Social Studies': 70, English: 72,
+  Physics: 60, Chemistry: 68, Botany: 73, Zoology: 71,
+  'Quantitative Aptitude': 58, 'Analytical Reasoning': 50, Reasoning: 52,
+  'Subject Knowledge': 66, Communication: 69, 'Domain Skills': 63,
+}
+
+export type LearnerProgress = {
+  testsTaken: number
+  kitTests: number
+  /** Share of the kit finished, 0–100. */
+  kitProgress: number
+  /** Average across all tests taken, 0–100; null before the first test. */
+  averageScore: number | null
+  latestScore: number | null
+  subjectScores: Record<string, number>
+  /** Degree students only: the PG course they are preparing for. */
+  pgCourse: string | null
+}
+
+function hashId(id: string) {
+  let h = 2166136261
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619)
+  return h >>> 0
+}
+
+const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
+
+export function learnerProgress(student: Student): LearnerProgress {
+  const r = rng(hashId(student.id))
+  const kitTests = KIT_TESTS[student.standard]
+  const paid = student.paymentStatus === 'Paid' || student.paymentStatus === 'Pay at college'
+  const days = Math.max(0, Math.round((Date.now() - new Date(`${student.registeredOn}T00:00:00`).getTime()) / 86400000))
+  const testsTaken = paid ? clamp(Math.floor(days * (0.2 + r() * 0.35) + r() * 2), 0, kitTests) : 0
+  const ability = (r() - 0.5) * 34
+  const subjects = subjectsFor(student.standard, student.course)
+  const subjectScores: Record<string, number> = {}
+  subjects.forEach((sub) => {
+    subjectScores[sub] = Math.round(clamp((SUBJECT_BASE[sub] ?? 62) + ability + (r() - 0.5) * 22, 12, 99))
+  })
+  const mean = subjects.reduce((sum, sub) => sum + subjectScores[sub], 0) / subjects.length
+  const options = HIGHER_STUDIES[student.course] ?? []
+  const pgCourse = student.standard === 'PGMTK' && options.length ? options[Math.floor(r() * options.length)] : null
+  return {
+    testsTaken,
+    kitTests,
+    kitProgress: Math.round((testsTaken / kitTests) * 100),
+    averageScore: testsTaken ? Math.round(mean) : null,
+    latestScore: testsTaken ? Math.round(clamp(mean + (r() - 0.4) * 14, 10, 100)) : null,
+    subjectScores: testsTaken ? subjectScores : {},
+    pgCourse,
+  }
+}
+
+export type ScheduledExam = {
+  id: string
+  name: string
+  standard: Standard
+  date: string
+  mode: 'Online' | 'At college'
+  durationMins: number
+}
+
+const inDays = (n: number) => daysAgo(-n)
+
+export const UPCOMING_EXAMS: ScheduledExam[] = [
+  { id: 'exm-1', name: 'EAMCET full mock 4', standard: 'Intermediate', date: inDays(3), mode: 'Online', durationMins: 180 },
+  { id: 'exm-2', name: 'NSDC skills assessment', standard: 'NSDC Degree', date: inDays(6), mode: 'At college', durationMins: 90 },
+  { id: 'exm-3', name: '10th scholarship test', standard: '10th', date: inDays(12), mode: 'At college', durationMins: 120 },
+  { id: 'exm-4', name: 'PG entrance mock 3', standard: 'PGMTK', date: inDays(19), mode: 'Online', durationMins: 150 },
+  { id: 'exm-5', name: 'EAMCET grand test', standard: 'Intermediate', date: inDays(27), mode: 'Online', durationMins: 180 },
+]
+
 /* ---------- Formatting helpers ---------- */
 
 export const formatINR = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`

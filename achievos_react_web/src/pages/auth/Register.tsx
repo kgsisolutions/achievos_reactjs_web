@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { HIGHER_STUDIES } from '../../services/studentService'
 import AuthLayout from './AuthLayout'
 import { AuthBackButton, AuthField, Spinner } from './AuthFields'
 import {
@@ -29,15 +30,6 @@ const STANDARDS = [
 ]
 
 const DEGREE_COURSES = ['B.Sc', 'B.Com', 'BBA', 'BCA', 'BA', 'BBM']
-
-const HIGHER_STUDIES: Record<string, string[]> = {
-  'B.Sc': ['M.Sc - Mathematics', 'M.Sc - Physics', 'M.Sc - Chemistry', 'M.Sc - Computer Science', 'MCA', 'MBA'],
-  'B.Com': ['M.Com - Accounting & Finance', 'M.Com - Taxation', 'MBA - Finance', 'MBA - Marketing', 'MBA - HR', 'MCA'],
-  BA: ['M.A - History', 'M.A - Economics', 'M.A - English', 'MBA', 'MCA'],
-  BBA: ['MBA - Finance', 'MBA - Marketing', 'MBA - HR', 'MBA - Business Analytics', 'M.Com'],
-  BCA: ['MCA - General', 'MCA - AI', 'MCA - Data Science', 'M.Sc - Computer Science', 'MBA'],
-  BBM: ['MBA', 'PGDM', 'M.Com'],
-}
 
 const UNIVERSITIES = [
   { value: 'Osmania University', label: 'Osmania University' },

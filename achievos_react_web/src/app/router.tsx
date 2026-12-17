@@ -13,6 +13,7 @@ import OrganisationList from '../pages/super-admin/Organisations/OrganisationLis
 import AddOrganisation from '../pages/super-admin/Organisations/AddOrganisation'
 import OrganisationDetails from '../pages/super-admin/Organisations/OrganisationDetails'
 import AddOrgStudent from '../pages/super-admin/Organisations/AddOrgStudent'
+import EducationOverview from '../pages/super-admin/Education/EducationOverview'
 import StudentDashboard from '../pages/student/Dashboard/Dashboard'
 import MyProfile from '../pages/student/Profile/MyProfile'
 
@@ -102,6 +103,7 @@ export default function AppRoutes() {
           <Route path="organisations/:orgId/students/new" element={<AddOrgStudent />} />
           <Route path="admins" element={<AdminList />} />
           <Route path="admins/new" element={<AddAdmin />} />
+          <Route path="education" element={<EducationOverview />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute allowedRoles={['admin']} />}>

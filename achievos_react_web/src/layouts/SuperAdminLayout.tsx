@@ -11,6 +11,7 @@ import {
   IconChevronRight,
   IconClipboard,
   IconDashboard,
+  IconGraduation,
   IconLock,
   IconLogout,
   IconMenu,
@@ -53,6 +54,7 @@ const navGroups: { heading: string; items: NavItem[] }[] = [
   {
     heading: 'Academics & finance',
     items: [
+      { to: '/super-admin/education', label: 'Education', icon: <IconGraduation /> },
       { label: 'Examinations', icon: <IconClipboard /> },
       { label: 'Payments', icon: <IconCard /> },
       { label: 'Scholarships', icon: <IconAward /> },
@@ -78,6 +80,7 @@ function useCrumbs() {
       if (parts[2] === 'students' && parts[3] === 'new') crumbs.push({ label: 'Add student' })
     }
   }
+  if (parts[0] === 'education') crumbs.push({ label: 'Education overview' })
   if (parts[0] === 'admins') {
     crumbs.push({ label: 'Admins', to: '/super-admin/admins' })
     if (parts[1] === 'new') crumbs.push({ label: 'Create admin' })
