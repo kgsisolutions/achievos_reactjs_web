@@ -1,14 +1,11 @@
 import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
 import { AuthProvider, useAuth, type Role } from './app/providers/AuthProvider'
 import Login from './pages/auth/Login'
-<<<<<<< Updated upstream
 import ForgotPassword from './pages/auth/ForgotPassword'
 import ResetPassword from './pages/auth/ResetPassword'
 import Register from './pages/auth/Register'
-=======
 import StudentDashboard from './pages/student/Dashboard/Dashboard'
 import MyProfile from './pages/student/Profile/MyProfile'
->>>>>>> Stashed changes
 import './App.css'
 
 function ProtectedRoute({ allowedRoles }: { allowedRoles: Role[] }) {
