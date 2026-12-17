@@ -76,9 +76,9 @@ export function LineChart({ labels, series, height = 230, formatValue = (v) => S
           return (
             <g key={s.name}>
               {si === 0 && (
-                <path d={`${line} L${x(n - 1)},${y(0)} L${x(0)},${y(0)} Z`} fill={s.color} opacity={0.09} />
+                <path d={`${line} L${x(n - 1)},${y(0)} L${x(0)},${y(0)} Z`} className="ui-chart__area" style={{ fill: s.color }} />
               )}
-              <path d={line} fill="none" stroke={s.color} strokeWidth={2.2} strokeDasharray={s.dashed ? '4 5' : undefined} strokeLinecap="round" />
+              <path d={line} className="ui-chart__line" style={{ stroke: s.color }} fill="none" strokeWidth={2.2} strokeDasharray={s.dashed ? '4 5' : undefined} strokeLinecap="round" />
             </g>
           )
         })}
@@ -86,7 +86,7 @@ export function LineChart({ labels, series, height = 230, formatValue = (v) => S
           <g>
             <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={H - pad.b} className="ui-chart__cursor" />
             {series.map((s) => (
-              <circle key={s.name} cx={x(hover)} cy={y(s.values[hover])} r={4.5} fill={s.color} stroke="#fff" strokeWidth={2} />
+              <circle key={s.name} cx={x(hover)} cy={y(s.values[hover])} r={4.5} className="ui-chart__dot" style={{ fill: s.color }} strokeWidth={2} />
             ))}
           </g>
         )}
@@ -144,7 +144,7 @@ export function DonutChart({ data, centerValue, centerLabel, size = 168 }: Donut
   return (
     <div className="ui-donut" style={{ width: size, height: size }}>
       <svg viewBox="0 0 100 100" role="img" aria-label={data.map((d) => `${d.label} ${d.value}`).join(', ')}>
-        <circle cx="50" cy="50" r={r} fill="none" stroke="#eef1f6" strokeWidth="11" />
+        <circle cx="50" cy="50" r={r} fill="none" className="ui-donut__track" strokeWidth="11" />
         {segments.map((d, i) => (
           <circle
             key={d.label}

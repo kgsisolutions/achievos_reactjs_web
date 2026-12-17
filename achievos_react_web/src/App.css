@@ -1781,3 +1781,124 @@
     transition: none !important;
   }
 }
+
+/* ---------- Chart colour hooks (shared by both themes) ---------- */
+
+.ui-chart__area { opacity: 0.09; }
+.ui-chart__dot { stroke: var(--surface); }
+.ui-donut__track { stroke: #eef1f6; }
+
+/* ------------------------------------------------------------------
+   Dark mode — toggled from the top bar (moon / sun button).
+   Deep navy surfaces with the brand blue brightened for contrast.
+------------------------------------------------------------------- */
+
+.ui-shell { color-scheme: light; }
+
+.ui-shell.ui-shell--dark {
+  color-scheme: dark;
+  --primary: #4a78ff;
+  --primary-hover: #6990ff;
+  --primary-soft: rgba(74, 120, 255, 0.16);
+  --primary-ring: rgba(74, 120, 255, 0.35);
+  --ink: #f2f5ff;
+  --text: #c5cfe6;
+  --muted: #8d9abb;
+  --subtle: #66749a;
+  --border: #1f2b4f;
+  --border-strong: #2c3b66;
+  --bg: #0a1024;
+  --surface: #101935;
+  --surface-2: #15203f;
+  --danger: #f97066;
+
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(49, 87, 213, 0.22), transparent 60%),
+    var(--bg);
+}
+
+/* Sidebar */
+.ui-shell--dark .ui-sidebar { background: #0c1430; }
+.ui-shell--dark .ui-brand__mark { box-shadow: 0 8px 20px rgba(74, 120, 255, 0.4); }
+.ui-shell--dark .ui-nav__link:hover { background: rgba(255, 255, 255, 0.05); }
+.ui-shell--dark .ui-nav__link.active {
+  color: #fff;
+  background: var(--primary);
+  box-shadow: 0 8px 20px rgba(74, 120, 255, 0.35);
+}
+.ui-shell--dark .ui-nav__link.active::before { display: none; }
+.ui-shell--dark .ui-nav__link.is-soon,
+.ui-shell--dark .ui-nav__link.is-soon:hover { color: #56638a; }
+.ui-shell--dark .ui-nav__tag { color: #7f8db3; background: rgba(255, 255, 255, 0.06); }
+
+/* Top bar */
+.ui-shell--dark .ui-topbar { background: rgba(10, 16, 36, 0.82); }
+.ui-shell--dark .ui-bell::after { border-color: var(--bg); }
+
+/* Cards and stats */
+.ui-shell--dark .ui-card,
+.ui-shell--dark .ui-stat {
+  background: linear-gradient(180deg, #121c3b 0%, #0f1832 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.ui-shell--dark .ui-stat__trend.is-good { color: #47cd89; }
+
+.ui-shell--dark .tone-blue { color: #8fb0ff; background: rgba(74, 120, 255, 0.16); }
+.ui-shell--dark .tone-green { color: #47cd89; background: rgba(18, 183, 106, 0.16); }
+.ui-shell--dark .tone-amber { color: #fdb022; background: rgba(247, 144, 9, 0.16); }
+.ui-shell--dark .tone-red { color: #f97066; background: rgba(240, 68, 56, 0.16); }
+.ui-shell--dark .tone-violet { color: #a48afb; background: rgba(122, 90, 248, 0.18); }
+.ui-shell--dark .tone-teal { color: #2ed3b7; background: rgba(21, 183, 158, 0.16); }
+.ui-shell--dark .tone-orange { color: #fd853a; background: rgba(239, 104, 32, 0.16); }
+.ui-shell--dark .tone-gray { color: #a4afc6; background: rgba(152, 162, 179, 0.14); }
+
+.ui-shell--dark .ui-progress { background: rgba(255, 255, 255, 0.08) !important; }
+
+/* Buttons */
+.ui-shell--dark .ui-btn--primary { box-shadow: 0 8px 20px rgba(74, 120, 255, 0.35); }
+.ui-shell--dark .ui-btn--secondary { background: var(--surface-2); box-shadow: none; }
+.ui-shell--dark .ui-btn--secondary:hover:not(:disabled) { border-color: #3a4d80; background: #1a2649; }
+
+/* Tables, pagination, tabs, chips */
+.ui-shell--dark .ui-table td { border-bottom-color: var(--border); }
+.ui-shell--dark .ui-table tr.is-clickable:hover,
+.ui-shell--dark .ui-table tr.is-clickable:focus-visible { background: rgba(255, 255, 255, 0.035); }
+.ui-shell--dark .ui-pagination__pages button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); }
+.ui-shell--dark .ui-pagination__pages button.is-current { border-color: var(--primary); }
+.ui-shell--dark .ui-pagination__pages button:disabled { color: #3d4a70; }
+.ui-shell--dark .ui-tabs__count,
+.ui-shell--dark .ui-info__icon { background: rgba(255, 255, 255, 0.06); }
+.ui-shell--dark .ui-chips button.is-active { background: var(--surface-2); box-shadow: 0 0 0 1px var(--border-strong); }
+
+/* Forms */
+.ui-shell--dark .ui-search input,
+.ui-shell--dark .ui-input input,
+.ui-shell--dark .ui-select,
+.ui-shell--dark .ui-textarea,
+.ui-shell--dark .ui-check-card { background-color: #0d1530; box-shadow: none; }
+.ui-shell--dark .ui-select.is-empty,
+.ui-shell--dark .ui-input input::placeholder,
+.ui-shell--dark .ui-textarea::placeholder { color: #5b6a92; }
+.ui-shell--dark .ui-input input:hover,
+.ui-shell--dark .ui-select:hover,
+.ui-shell--dark .ui-textarea:hover,
+.ui-shell--dark .ui-check-card:hover { border-color: #3a4d80; }
+.ui-shell--dark .ui-select option { background: #101935; color: var(--ink); }
+
+/* Banners and notes */
+.ui-shell--dark .ui-banner { border-color: rgba(18, 183, 106, 0.35); color: #a6f4c5; background: rgba(18, 183, 106, 0.12); }
+.ui-shell--dark .ui-banner button { color: #47cd89; }
+.ui-shell--dark .ui-note { border-color: rgba(74, 120, 255, 0.3); color: #c3d3ff; background: rgba(74, 120, 255, 0.1); }
+
+/* Charts: glowing lines like the reference design */
+.ui-shell--dark .ui-chart__grid { stroke: rgba(255, 255, 255, 0.06); }
+.ui-shell--dark .ui-chart__cursor { stroke: #3a4d80; }
+.ui-shell--dark .ui-chart__area { opacity: 0.2; }
+.ui-shell--dark .ui-chart__line { filter: drop-shadow(0 0 6px rgba(74, 120, 255, 0.55)); }
+.ui-shell--dark .ui-chart__tooltip { background: #16213f; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); }
+.ui-shell--dark .ui-donut__track { stroke: rgba(255, 255, 255, 0.07); }
+
+/* Theme toggle */
+.ui-theme-toggle svg { transition: transform 0.3s ease; }
+.ui-theme-toggle:hover svg { transform: rotate(-15deg); }
+.ui-shell--dark .ui-theme-toggle { color: #fdb022; }

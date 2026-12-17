@@ -107,7 +107,7 @@ export default function SuperAdminDashboard() {
   const people = useMemo(() => {
     const activeStaff = staff.filter((s) => s.status === 'Active')
     const rows = [
-      { label: 'Admins', count: admins.length, sub: `${admins.filter((a) => a.status === 'Invited').length} invited`, icon: <IconUserShield size={18} />, tone: 'blue' as Tone, color: '#3157d5' },
+      { label: 'Admins', count: admins.length, sub: `${admins.filter((a) => a.status === 'Invited').length} invited`, icon: <IconUserShield size={18} />, tone: 'blue' as Tone, color: 'var(--primary)' },
       { label: 'NSDC Staff', count: activeStaff.filter((s) => s.role === 'NSDC Staff').length, sub: 'Skill trainers and coordinators', icon: <IconBriefcase size={18} />, tone: 'violet' as Tone, color: '#7a5af8' },
       { label: 'Degree Staff', count: activeStaff.filter((s) => s.role === 'Degree Staff').length, sub: 'Degree faculty', icon: <IconBriefcase size={18} />, tone: 'teal' as Tone, color: '#15b79e' },
       { label: 'Inter Staff', count: activeStaff.filter((s) => s.role === 'Inter Staff').length, sub: 'Junior college faculty', icon: <IconBriefcase size={18} />, tone: 'orange' as Tone, color: '#f79009' },
@@ -157,8 +157,8 @@ export default function SuperAdminDashboard() {
         description="Registrations, payments, people and scholarships across every organisation."
         actions={
           <>
-            <Button to="/super-admin/organisations/new" icon={<IconBuilding size={18} />}>Create organisation</Button>
-            <Button to="/super-admin/admins/new" variant="primary" icon={<IconPlus size={18} />}>Create admin</Button>
+            <Button to="/super-admin/organisations/new" icon={<IconBuilding size={18} />}>Create College</Button>
+            <Button to="/super-admin/admins/new" variant="primary" icon={<IconPlus size={18} />}>Create accounts</Button>
           </>
         }
       />
@@ -189,7 +189,7 @@ export default function SuperAdminDashboard() {
           actions={
             <ChartLegend
               items={[
-                { label: 'Online', color: '#3157d5' },
+                { label: 'Online', color: 'var(--primary)' },
                 { label: 'Pay at college', color: '#f79009', dashed: true },
               ]}
             />
@@ -198,7 +198,7 @@ export default function SuperAdminDashboard() {
           <LineChart
             labels={stats.labels}
             series={[
-              { name: 'Online', color: '#3157d5', values: stats.online },
+              { name: 'Online', color: 'var(--primary)', values: stats.online },
               { name: 'Pay at college', color: '#f79009', values: stats.college, dashed: true },
             ]}
             ariaLabel="Daily registrations over the last 30 days, online and pay at college"

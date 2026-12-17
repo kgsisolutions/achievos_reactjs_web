@@ -14,12 +14,25 @@ import {
   IconLock,
   IconLogout,
   IconMenu,
+  IconMoon,
   IconSettings,
+  IconSun,
   IconUserShield,
   IconUsers,
   IconX,
 } from '../components/common/Icons'
 import { useSuperAdminData } from '../services/studentService'
+
+// Shared with the student portal, so the chosen theme carries across portals.
+const THEME_KEY = 'achievoTheme'
+
+function readDarkMode(): boolean {
+  try {
+    return localStorage.getItem(THEME_KEY) === 'dark'
+  } catch {
+    return false
+  }
+}
 
 type NavItem = { to?: string; label: string; icon: ReactNode; end?: boolean }
 
@@ -78,8 +91,19 @@ export default function SuperAdminLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [dark, setDark] = useState(readDarkMode)
   const crumbs = useCrumbs()
   const name = user?.name ?? 'Super Admin'
+
+  const toggleTheme = () => {
+    const next = !dark
+    setDark(next)
+    try {
+      localStorage.setItem(THEME_KEY, next ? 'dark' : 'light')
+    } catch {
+      // Storage unavailable: the theme still switches for this visit.
+    }
+  }
 
   const handleLogout = () => {
     logout()
@@ -87,7 +111,7 @@ export default function SuperAdminLayout() {
   }
 
   return (
-    <div className="ui-shell">
+    <div className={`ui-shell${dark ? ' ui-shell--dark' : ''}`}>
       <aside className={`ui-sidebar${menuOpen ? ' is-open' : ''}`} aria-label="Super Admin navigation">
         <Link to="/super-admin" className="ui-brand" onClick={() => setMenuOpen(false)}>
           <span className="ui-brand__mark">A</span>
@@ -157,6 +181,16 @@ export default function SuperAdminLayout() {
           </nav>
 
           <div className="ui-topbar__right">
+            <button
+              type="button"
+              className="ui-icon-btn ui-theme-toggle"
+              onClick={toggleTheme}
+              aria-pressed={dark}
+              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={dark ? 'Light mode' : 'Dark mode'}
+            >
+              {dark ? <IconSun /> : <IconMoon />}
+            </button>
             <button type="button" className="ui-icon-btn ui-bell" aria-label="Notifications">
               <IconBell />
             </button>
