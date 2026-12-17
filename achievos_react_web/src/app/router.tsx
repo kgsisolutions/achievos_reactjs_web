@@ -13,6 +13,8 @@ import OrganisationList from '../pages/super-admin/Organisations/OrganisationLis
 import AddOrganisation from '../pages/super-admin/Organisations/AddOrganisation'
 import OrganisationDetails from '../pages/super-admin/Organisations/OrganisationDetails'
 import AddOrgStudent from '../pages/super-admin/Organisations/AddOrgStudent'
+import StudentDashboard from '../pages/student/Dashboard/Dashboard'
+import MyProfile from '../pages/student/Profile/MyProfile'
 
 function ProtectedRoute({ allowedRoles }: { allowedRoles: Role[] }) {
   const { user } = useAuth()
@@ -111,7 +113,8 @@ export default function AppRoutes() {
         <Route path="/teacher" element={<Dashboard />} />
       </Route>
       <Route element={<ProtectedRoute allowedRoles={['student']} />}>
-        <Route path="/student" element={<Dashboard />} />
+        <Route path="/student" element={<StudentDashboard />} />
+        <Route path="/student/profile" element={<MyProfile />} />
       </Route>
       <Route path="/unauthorized" element={<Unauthorized />} />
       <Route path="/" element={<Navigate to={user ? `/${user.role.replace('_', '-')}` : '/login'} replace />} />
