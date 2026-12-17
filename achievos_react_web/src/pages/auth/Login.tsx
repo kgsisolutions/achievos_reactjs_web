@@ -1,6 +1,9 @@
-import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { useRef, useState, type FormEvent } from 'react'
+import { Link, Navigate } from 'react-router-dom'
 import { useAuth, type Role } from '../../app/providers/AuthProvider'
+import AuthLayout from './AuthLayout'
+import { AuthField, PasswordField, Spinner } from './AuthFields'
+import { IconAlert, IconArrowRight, IconMail } from './AuthIcons'
 
 const rolePaths: Record<Role, string> = {
   super_admin: '/super-admin',
@@ -9,86 +12,156 @@ const rolePaths: Record<Role, string> = {
   student: '/student',
 }
 
+const demoAccounts = [
+  { role: 'Super Admin', initials: 'SA', email: 'superadmin@achievos.com', password: 'Super@123' },
+  { role: 'Admin', initials: 'AD', email: 'admin@achievos.com', password: 'Admin@123' },
+  { role: 'Teacher', initials: 'TE', email: 'teacher@achievos.com', password: 'Teacher@123' },
+  { role: 'Student', initials: 'ST', email: 'student@achievos.com', password: 'Student@123' },
+]
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+type Errors = { email?: string; password?: string }
+
 export default function Login() {
   const { user, login } = useAuth()
-  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [remember, setRemember] = useState(true)
+  const [errors, setErrors] = useState<Errors>({})
+  const [formError, setFormError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const submitRef = useRef<HTMLButtonElement>(null)
 
+  // Once signed in, send the user to their portal.
   if (user) {
     return <Navigate to={rolePaths[user.role]} replace />
   }
 
+  const validate = (): Errors => {
+    const next: Errors = {}
+    if (!email.trim()) next.email = 'Enter your email address.'
+    else if (!EMAIL_PATTERN.test(email.trim())) next.email = 'Enter a valid email address.'
+    if (!password) next.password = 'Enter your password.'
+    return next
+  }
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setError('')
+    setFormError('')
+    const nextErrors = validate()
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) return
 
-    const result = login(email, password)
-    if (!result.success) {
-      setError(result.message)
-      return
-    }
+    setSubmitting(true)
+    // Small delay so the loading state is visible; replace with the API call later.
+    window.setTimeout(() => {
+      const result = login(email, password)
+      if (!result.success) {
+        setFormError(result.message)
+        setSubmitting(false)
+      }
+      // On success the AuthProvider updates `user` and the redirect above runs.
+    }, 600)
+  }
 
-    const storedUser = JSON.parse(localStorage.getItem('achievos-auth-user') ?? '{}')
-    navigate(rolePaths[storedUser.role as Role], { replace: true })
+  const fillDemo = (account: (typeof demoAccounts)[number]) => {
+    setEmail(account.email)
+    setPassword(account.password)
+    setErrors({})
+    setFormError('')
+    submitRef.current?.focus()
   }
 
   return (
-    <main className="login-page">
-      <section className="login-brand" aria-label="Achievos">
-        <div className="brand-mark">A</div>
-        <div>
-          <span className="brand-name">Achievos</span>
-          <span className="brand-subtitle">Education Management</span>
-        </div>
-      </section>
+    <AuthLayout>
+      <p className="auth-eyebrow">Welcome back</p>
+      <h1 className="auth-title">Sign in to Achievos</h1>
+      <p className="auth-subtitle">Enter your credentials to access your portal.</p>
 
-      <section className="login-card" aria-labelledby="login-title">
-        <div>
-          <p className="eyebrow">Welcome back</p>
-          <h1 id="login-title">Sign in to your account</h1>
-          <p className="login-copy">Enter your credentials to continue.</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="login-form">
-          {error && <div className="login-error" role="alert">{error}</div>}
-
-          <label htmlFor="email">Email address</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="name@achievos.com"
-            autoComplete="email"
-            required
-          />
-
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            placeholder="Enter your password"
-            autoComplete="current-password"
-            required
-          />
-
-          <button type="submit" className="login-button">Sign in</button>
-        </form>
-
-        <details className="demo-accounts">
-          <summary>View demo accounts</summary>
-          <div>
-            <p><strong>Super Admin:</strong> superadmin@achievos.com / Super@123</p>
-            <p><strong>Admin:</strong> admin@achievos.com / Admin@123</p>
-            <p><strong>Teacher:</strong> teacher@achievos.com / Teacher@123</p>
-            <p><strong>Student:</strong> student@achievos.com / Student@123</p>
+      <form className="auth-form" onSubmit={handleSubmit} noValidate>
+        {formError && (
+          <div className="auth-alert" role="alert">
+            <IconAlert width={18} height={18} />
+            <span>
+              <strong>Sign in failed</strong>
+              {formError} Check your details and try again.
+            </span>
           </div>
-        </details>
-      </section>
-    </main>
+        )}
+
+        <AuthField
+          id="email"
+          label="Email address"
+          type="email"
+          icon={<IconMail />}
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value)
+            if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }))
+          }}
+          placeholder="name@achievos.com"
+          autoComplete="email"
+          autoFocus
+          error={errors.email}
+        />
+
+        <PasswordField
+          id="password"
+          label="Password"
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value)
+            if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }))
+          }}
+          placeholder="Enter your password"
+          autoComplete="current-password"
+          error={errors.password}
+          labelAction={<Link to="/forgot-password" className="auth-link">Forgot password?</Link>}
+        />
+
+        <div className="auth-row">
+          <label className="auth-check">
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+            Keep me signed in
+          </label>
+        </div>
+
+        <button ref={submitRef} type="submit" className="auth-button" disabled={submitting}>
+          {submitting ? (
+            <>
+              <Spinner /> Signing in…
+            </>
+          ) : (
+            <>
+              Sign in <IconArrowRight width={18} height={18} />
+            </>
+          )}
+        </button>
+      </form>
+
+      <p className="auth-switch">
+        Don’t have an account? <Link to="/register" className="auth-link">Register now</Link>
+      </p>
+
+      <div className="auth-divider">Demo accounts</div>
+      <div className="auth-demo" role="group" aria-label="Fill in a demo account">
+        {demoAccounts.map((account) => (
+          <button
+            key={account.email}
+            type="button"
+            className={email === account.email ? 'is-selected' : undefined}
+            onClick={() => fillDemo(account)}
+            aria-pressed={email === account.email}
+          >
+            <span className="auth-demo__avatar">{account.initials}</span>
+            <span className="auth-demo__text">
+              <strong>{account.role}</strong>
+              <span>{account.email}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </AuthLayout>
   )
 }

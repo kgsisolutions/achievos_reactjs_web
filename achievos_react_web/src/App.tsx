@@ -1,6 +1,9 @@
 import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
 import { AuthProvider, useAuth, type Role } from './app/providers/AuthProvider'
 import Login from './pages/auth/Login'
+import ForgotPassword from './pages/auth/ForgotPassword'
+import ResetPassword from './pages/auth/ResetPassword'
+import Register from './pages/auth/Register'
 import './App.css'
 
 function ProtectedRoute({ allowedRoles }: { allowedRoles: Role[] }) {
@@ -99,6 +102,9 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/register" element={<Register />} />
       <Route element={<ProtectedRoute allowedRoles={['super_admin']} />}>
         <Route path="/super-admin" element={<Dashboard />} />
       </Route>
