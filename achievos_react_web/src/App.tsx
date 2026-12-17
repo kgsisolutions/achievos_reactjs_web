@@ -1,9 +1,14 @@
 import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
 import { AuthProvider, useAuth, type Role } from './app/providers/AuthProvider'
 import Login from './pages/auth/Login'
+<<<<<<< Updated upstream
 import ForgotPassword from './pages/auth/ForgotPassword'
 import ResetPassword from './pages/auth/ResetPassword'
 import Register from './pages/auth/Register'
+=======
+import StudentDashboard from './pages/student/Dashboard/Dashboard'
+import MyProfile from './pages/student/Profile/MyProfile'
+>>>>>>> Stashed changes
 import './App.css'
 
 function ProtectedRoute({ allowedRoles }: { allowedRoles: Role[] }) {
@@ -115,7 +120,8 @@ function AppRoutes() {
         <Route path="/teacher" element={<Dashboard />} />
       </Route>
       <Route element={<ProtectedRoute allowedRoles={['student']} />}>
-        <Route path="/student" element={<Dashboard />} />
+        <Route path="/student" element={<StudentDashboard />} />
+        <Route path="/student/profile" element={<MyProfile />} />
       </Route>
       <Route path="/unauthorized" element={<Unauthorized />} />
       <Route path="/" element={<Navigate to={user ? `/${user.role.replace('_', '-')}` : '/login'} replace />} />
