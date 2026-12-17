@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
 import { AuthProvider, useAuth, type Role } from './app/providers/AuthProvider'
 import Login from './pages/auth/Login'
@@ -134,3 +135,7 @@ export default function App() {
     </AuthProvider>
   )
 }
+=======
+// The app root and routes live in src/app (App.tsx and router.tsx).
+export { default } from './app/App'
+>>>>>>> Stashed changes
