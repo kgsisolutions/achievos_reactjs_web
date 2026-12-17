@@ -10,10 +10,14 @@ export type User = {
 
 type AuthContextValue = {
   user: User | null
-  login: (email: string, password: string) => { success: true } | { success: false; message: string }
+  login: (email: string, password: string) => LoginResult
   logout: () => void
 }
 
+type LoginResult = { success: true; user: User } | { success: false; message: string }
+
+// The session lives only in this browser tab (sessionStorage): a refresh keeps you signed in,
+// but opening the app again always starts at the login screen.
 const STORAGE_KEY = 'achievos-auth-user'
 
 const users: Array<User & { password: string }> = [
@@ -27,7 +31,9 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 
 function readStoredUser(): User | null {
   try {
-    const value = localStorage.getItem(STORAGE_KEY)
+    // Drop sign-ins saved by older builds, which kept the user signed in across visits.
+    localStorage.removeItem(STORAGE_KEY)
+    const value = sessionStorage.getItem(STORAGE_KEY)
     return value ? (JSON.parse(value) as User) : null
   } catch {
     return null
@@ -37,7 +43,7 @@ function readStoredUser(): User | null {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(readStoredUser)
 
-  const login = (email: string, password: string): { success: true } | { success: false; message: string } => {
+  const login = (email: string, password: string): LoginResult => {
     const match = users.find(
       (account) =>
         account.email.toLowerCase() === email.trim().toLowerCase() &&
@@ -53,13 +59,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email: match.email,
       role: match.role,
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(authenticatedUser))
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(authenticatedUser))
     setUser(authenticatedUser)
-    return { success: true }
+    return { success: true, user: authenticatedUser }
   }
 
   const logout = () => {
-    localStorage.removeItem(STORAGE_KEY)
+    sessionStorage.removeItem(STORAGE_KEY)
     setUser(null)
   }
 

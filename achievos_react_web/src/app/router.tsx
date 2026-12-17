@@ -87,8 +87,6 @@ function Dashboard() {
 }
 
 export default function AppRoutes() {
-  const { user } = useAuth()
-
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
@@ -117,7 +115,8 @@ export default function AppRoutes() {
         <Route path="/student/profile" element={<MyProfile />} />
       </Route>
       <Route path="/unauthorized" element={<Unauthorized />} />
-      <Route path="/" element={<Navigate to={user ? `/${user.role.replace('_', '-')}` : '/login'} replace />} />
+      {/* Opening the app always starts at the login screen. */}
+      <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   )

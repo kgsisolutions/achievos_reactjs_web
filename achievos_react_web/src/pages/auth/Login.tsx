@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth, type Role } from '../../app/providers/AuthProvider'
 import AuthLayout from './AuthLayout'
 import { AuthField, PasswordField, Spinner } from './AuthFields'
@@ -24,7 +24,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 type Errors = { email?: string; password?: string }
 
 export default function Login() {
-  const { user, login } = useAuth()
+  const { login } = useAuth()
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(true)
@@ -32,11 +33,6 @@ export default function Login() {
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const submitRef = useRef<HTMLButtonElement>(null)
-
-  // Once signed in, send the user to their portal.
-  if (user) {
-    return <Navigate to={rolePaths[user.role]} replace />
-  }
 
   const validate = (): Errors => {
     const next: Errors = {}
@@ -60,8 +56,10 @@ export default function Login() {
       if (!result.success) {
         setFormError(result.message)
         setSubmitting(false)
+        return
       }
-      // On success the AuthProvider updates `user` and the redirect above runs.
+      // Role-based access: each role goes to its own portal.
+      navigate(rolePaths[result.user.role], { replace: true })
     }, 600)
   }
 
