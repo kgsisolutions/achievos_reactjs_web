@@ -29,9 +29,38 @@ import Subjects from '../pages/admin/Education/Subjects'
 import Topics from '../pages/admin/Education/Topics'
 import EnrollmentList from '../pages/admin/Enrollments/EnrollmentList'
 import ExamList from '../pages/admin/Examinations/ExamList'
+import ExamDetails from '../pages/admin/Examinations/ExamDetails'
+import ExamResults from '../pages/admin/Examinations/ExamResults'
+import ExamSchedule from '../pages/admin/Examinations/ExamSchedule'
 import Notifications from '../pages/admin/notifications/Notifications'
 import PaymentList from '../pages/admin/Payments/PaymentList'
+import PaymentDetails from '../pages/admin/Payments/PaymentDetails'
+import Refunds from '../pages/admin/Payments/Refunds'
 import AdminProfile from '../pages/admin/AdminProfile'
+import ClassDetails from '../pages/admin/Education/Classes_details'
+import StudentList from '../pages/admin/Students/StudentList'
+import AddStudent from '../pages/admin/Students/AddStudent'
+import EditStudent from '../pages/admin/Students/EditStudent'
+import StudentDetails from '../pages/admin/Students/StudentDetails'
+import TeacherList from '../pages/admin/Teachers/TeacherList'
+import AddTeacher from '../pages/admin/Teachers/AddTeacher'
+import EditTeacher from '../pages/admin/Teachers/EditTeacher'
+import TeacherDetails from '../pages/admin/Teachers/TeacherDetails'
+import ProgramList from '../pages/admin/Programs/ProgramList'
+import AddProgram from '../pages/admin/Programs/AddProgram'
+import EditProgram from '../pages/admin/Programs/EditProgram'
+import ProgramTargets from '../pages/admin/Programs/ProgramTargets'
+import QuestionList from '../pages/admin/question-bank/QuestionList'
+import AddQuestion from '../pages/admin/question-bank/AddQuestion'
+import EditQuestion from '../pages/admin/question-bank/EditQuestion'
+import QuestionDetails from '../pages/admin/question-bank/QuestionDetails'
+import BulkImportQuestions from '../pages/admin/question-bank/BulkImport'
+import ImportHistory from '../pages/admin/question-bank/ImportHistory'
+import AdminResults from '../pages/admin/Results/Results'
+import Leaderboard from '../pages/admin/Results/Leaderboard'
+import StudentPerformance from '../pages/admin/Results/StudentPerformance'
+import AdminReports from '../pages/admin/reports/Reports'
+import ScholarshipList from '../pages/admin/Scholarships/ScholarshipList'
 function ProtectedRoute({ allowedRoles }: { allowedRoles: Role[] }) {
   const { user } = useAuth()
   if (!user) return <Navigate to="/login" replace />
@@ -128,6 +157,7 @@ export default function AppRoutes() {
           <Route path="education" element={<AdminEducationOverview />} />
           <Route path="education/academic-years" element={<AcademicYears />} />
           <Route path="education/classes" element={<Classes />} />
+          <Route path="education/classes/:classId" element={<ClassDetails />} />
           <Route path="education/degrees" element={<Degrees />} />
           <Route path="education/education-types" element={<EducationTypes />} />
           <Route path="education/streams" element={<Streams />} />
@@ -135,9 +165,37 @@ export default function AppRoutes() {
           <Route path="education/topics" element={<Topics />} />
           <Route path="enrollments" element={<EnrollmentList />} />
           <Route path="examinations" element={<ExamList />} />
+          <Route path="examinations/details" element={<ExamDetails />} />
+          <Route path="examinations/results" element={<ExamResults />} />
+          <Route path="examinations/schedule" element={<ExamSchedule />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="payments" element={<PaymentList />} />
+          <Route path="payments/details" element={<PaymentDetails />} />
+          <Route path="payments/refunds" element={<Refunds />} />
           <Route path="profile" element={<AdminProfile />} />
+          <Route path="students" element={<StudentList />} />
+          <Route path="students/new" element={<AddStudent />} />
+          <Route path="students/edit" element={<EditStudent />} />
+          <Route path="students/details" element={<StudentDetails />} />
+          <Route path="teachers" element={<TeacherList />} />
+          <Route path="teachers/new" element={<AddTeacher />} />
+          <Route path="teachers/edit" element={<EditTeacher />} />
+          <Route path="teachers/details" element={<TeacherDetails />} />
+          <Route path="programs" element={<ProgramList />} />
+          <Route path="programs/new" element={<AddProgram />} />
+          <Route path="programs/edit" element={<EditProgram />} />
+          <Route path="programs/targets" element={<ProgramTargets />} />
+          <Route path="question-bank" element={<QuestionList />} />
+          <Route path="question-bank/new" element={<AddQuestion />} />
+          <Route path="question-bank/edit" element={<EditQuestion />} />
+          <Route path="question-bank/details" element={<QuestionDetails />} />
+          <Route path="question-bank/import" element={<BulkImportQuestions />} />
+          <Route path="question-bank/import-history" element={<ImportHistory />} />
+          <Route path="results" element={<AdminResults />} />
+          <Route path="results/leaderboard" element={<Leaderboard />} />
+          <Route path="results/student-performance" element={<StudentPerformance />} />
+          <Route path="reports" element={<AdminReports />} />
+          <Route path="scholarships" element={<ScholarshipList />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute allowedRoles={['teacher']} />}>

@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { ArrowDownToLine, ChevronRight, Edit2, Plus, Search, Trash2, X } from 'lucide-react'
+import { CheckCircle2, ChevronRight, Clock3, Edit2, GraduationCap, Plus, Search, Trash2, Users, X, type LucideIcon } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import ConfirmDeleteModal from '../../components/ConfirmDeleteModal'
+import { classesData } from '../../data/classesData'
+import { studentsData } from '../../data/studentsData'
+import { teachersData } from '../../data/teachersData'
+import StudentDetailsModal from './Students/StudentDetailsModal'
+import TeacherDetailsModal from './Teachers/TeacherDetailsModal'
 
 type ResourceConfig = {
   title: string
@@ -30,11 +36,13 @@ const resourceConfigs = {
     addLabel: 'Add Class',
     columns: ['Class', 'Level', 'Students', 'Class Teacher', 'Status'],
     stats: [{ label: 'Total Classes', value: '48', change: '+4 this term', tone: 'blue' }, { label: 'Active Classes', value: '42', change: 'Across 6 levels', tone: 'green' }, { label: 'Average Size', value: '26', change: 'Students per class', tone: 'purple' }, { label: 'Unassigned', value: '3', change: 'Needs a teacher', tone: 'amber' }],
-    rows: [
-      { Class: 'Class 10 - A', Level: 'Senior', Students: '28', 'Class Teacher': 'Olivia Brown', Status: 'Active' },
-      { Class: 'Class 9 - B', Level: 'Junior', Students: '25', 'Class Teacher': 'Noah Wilson', Status: 'Active' },
-      { Class: 'Class 11 - C', Level: 'Senior', Students: '24', 'Class Teacher': 'Emma Davis', Status: 'Pending' },
-    ],
+    rows: classesData.map((classRecord) => ({
+      Class: classRecord.name,
+      Level: classRecord.level,
+      Students: String(classRecord.students.length),
+      'Class Teacher': classRecord.classTeacher,
+      Status: classRecord.status,
+    })),
   },
   degrees: {
     title: 'Degrees',
@@ -144,6 +152,106 @@ const resourceConfigs = {
       { Transaction: 'TXN-20479', Student: 'Sophia Martinez', Amount: '$1,250.00', Date: 'Dec 10, 2025', Status: 'Paid' },
     ],
   },
+  refunds: {
+    title: 'Refunds',
+    description: 'Review refund requests and track their processing status.',
+    addLabel: 'Process Refund',
+    columns: ['Refund', 'Student', 'Amount', 'Requested', 'Status'],
+    stats: [{ label: 'Refund Requests', value: '12', change: 'This month', tone: 'blue' }, { label: 'Pending Review', value: '4', change: 'Needs approval', tone: 'amber' }, { label: 'Processed', value: '8', change: 'This month', tone: 'green' }, { label: 'Total Refunded', value: '$2,180', change: 'Across all requests', tone: 'purple' }],
+    rows: [
+      { Refund: 'REF-1024', Student: 'Ethan Williams', Amount: '$240.00', Requested: 'Dec 12, 2026', Status: 'Pending' },
+      { Refund: 'REF-1023', Student: 'Sophia Martinez', Amount: '$120.00', Requested: 'Dec 10, 2026', Status: 'Completed' },
+      { Refund: 'REF-1022', Student: 'Noah Wilson', Amount: '$85.00', Requested: 'Dec 08, 2026', Status: 'Pending' },
+    ],
+  },
+  students: {
+    title: 'Students',
+    description: 'Manage student profiles, enrollment, and academic status.',
+    addLabel: 'Add Student',
+    columns: ['Student', 'Student ID', 'Program', 'Joined', 'Status'],
+    stats: [{ label: 'Total Students', value: '2,480', change: '+12.8% this term', tone: 'blue' }, { label: 'Active Students', value: '2,216', change: 'Across all programs', tone: 'green' }, { label: 'New Enrollments', value: '128', change: 'This month', tone: 'purple' }, { label: 'Needs Review', value: '46', change: 'Applications pending', tone: 'amber' }],
+    rows: studentsData.map((student) => ({
+      Student: student.name,
+      'Student ID': student.studentId,
+      Program: student.program,
+      Joined: student.joinedDate,
+      Status: student.status,
+    })),
+  },
+  teachers: {
+    title: 'Teachers',
+    description: 'Manage faculty profiles, subjects, and teaching assignments.',
+    addLabel: 'Add Teacher',
+    columns: ['Teacher', 'Department', 'Subjects', 'Email', 'Status'],
+    stats: [{ label: 'Total Teachers', value: '186', change: '+8 this year', tone: 'blue' }, { label: 'Active Faculty', value: '172', change: 'Across 8 departments', tone: 'green' }, { label: 'Subjects Covered', value: '86', change: 'Across all streams', tone: 'purple' }, { label: 'Unassigned', value: '6', change: 'Needs a class', tone: 'amber' }],
+    rows: teachersData.map((teacher) => ({
+      Teacher: teacher.name,
+      Department: teacher.department,
+      Subjects: String(teacher.subjects.length),
+      Email: teacher.email,
+      Status: teacher.status,
+    })),
+  },
+  programs: {
+    title: 'Programs',
+    description: 'Manage programs, degree pathways, and enrollment targets.',
+    addLabel: 'Add Program',
+    columns: ['Program', 'Code', 'Department', 'Enrolled', 'Status'],
+    stats: [{ label: 'Total Programs', value: '24', change: '+3 this year', tone: 'blue' }, { label: 'Active Programs', value: '19', change: 'Open for enrollment', tone: 'green' }, { label: 'Total Enrolled', value: '2,480', change: '+12.8% this term', tone: 'purple' }, { label: 'Draft Programs', value: '2', change: 'Ready for review', tone: 'amber' }],
+    rows: [
+      { Program: 'BSc Computer Science', Code: 'BCS-101', Department: 'Computer Science', Enrolled: '482', Status: 'Active' },
+      { Program: 'MBA Business Administration', Code: 'MBA-201', Department: 'Business & Commerce', Enrolled: '316', Status: 'Active' },
+      { Program: 'BEng Mechanical Engineering', Code: 'BME-110', Department: 'Engineering', Enrolled: '274', Status: 'Draft' },
+    ],
+  },
+  questionBank: {
+    title: 'Question Bank',
+    description: 'Create, review, and organize assessment questions by subject.',
+    addLabel: 'Add Question',
+    columns: ['Question', 'Subject', 'Question Type', 'Updated', 'Status'],
+    stats: [{ label: 'Total Questions', value: '3,842', change: '+186 this month', tone: 'blue' }, { label: 'Published', value: '3,418', change: 'Available in exams', tone: 'green' }, { label: 'Subjects', value: '86', change: 'Across all programs', tone: 'purple' }, { label: 'Needs Review', value: '42', change: 'Pending approval', tone: 'amber' }],
+    rows: [
+      { Question: 'Explain the time complexity of binary search.', Subject: 'Data Structures & Algorithms', 'Question Type': 'Short Answer', Updated: 'Dec 16, 2026', Status: 'Published' },
+      { Question: 'Which normal form removes transitive dependencies?', Subject: 'Database Systems', 'Question Type': 'Multiple Choice', Updated: 'Dec 14, 2026', Status: 'Published' },
+      { Question: 'Define the principle of opportunity cost.', Subject: 'Business Economics', 'Question Type': 'Short Answer', Updated: 'Dec 12, 2026', Status: 'Draft' },
+    ],
+  },
+  results: {
+    title: 'Results',
+    description: 'Review assessment outcomes and student performance.',
+    addLabel: 'Add Results',
+    columns: ['Assessment', 'Program', 'Submissions', 'Average Score', 'Status'],
+    stats: [{ label: 'Assessments', value: '64', change: 'This academic year', tone: 'blue' }, { label: 'Results Published', value: '48', change: 'Ready to view', tone: 'green' }, { label: 'Submissions', value: '1,864', change: 'Across all exams', tone: 'purple' }, { label: 'Awaiting Review', value: '6', change: 'Requires marking', tone: 'amber' }],
+    rows: [
+      { Assessment: 'Applied Mathematics Midterm', Program: 'BSc Computer Science', Submissions: '124', 'Average Score': '82%', Status: 'Published' },
+      { Assessment: 'Database Systems Quiz', Program: 'BSc Computer Science', Submissions: '86', 'Average Score': '76%', Status: 'Published' },
+      { Assessment: 'Business Strategy Final', Program: 'MBA Business Administration', Submissions: '98', 'Average Score': '—', Status: 'Pending' },
+    ],
+  },
+  reports: {
+    title: 'Reports',
+    description: 'Generate and review academic, enrollment, and finance reports.',
+    addLabel: 'Generate Report',
+    columns: ['Report', 'Category', 'Generated', 'Generated By', 'Status'],
+    stats: [{ label: 'Available Reports', value: '36', change: 'Across 5 categories', tone: 'blue' }, { label: 'Generated This Month', value: '18', change: '+4 from last month', tone: 'green' }, { label: 'Scheduled Reports', value: '6', change: 'Automated delivery', tone: 'purple' }, { label: 'In Progress', value: '2', change: 'Preparing now', tone: 'amber' }],
+    rows: [
+      { Report: 'Semester Enrollment Summary', Category: 'Academic', Generated: 'Dec 17, 2026', 'Generated By': 'Admin', Status: 'Completed' },
+      { Report: 'Tuition Collection Report', Category: 'Finance', Generated: 'Dec 15, 2026', 'Generated By': 'Finance Team', Status: 'Completed' },
+      { Report: 'Faculty Workload Overview', Category: 'Staff', Generated: 'Dec 18, 2026', 'Generated By': 'Admin', Status: 'Pending' },
+    ],
+  },
+  scholarships: {
+    title: 'Scholarships',
+    description: 'Manage scholarship opportunities, awards, and recipients.',
+    addLabel: 'Add Scholarship',
+    columns: ['Scholarship', 'Type', 'Recipients', 'Deadline', 'Status'],
+    stats: [{ label: 'Scholarships', value: '18', change: '+3 this year', tone: 'blue' }, { label: 'Active Awards', value: '12', change: 'Applications open', tone: 'green' }, { label: 'Recipients', value: '284', change: 'Across all programs', tone: 'purple' }, { label: 'Applications', value: '46', change: 'Awaiting review', tone: 'amber' }],
+    rows: [
+      { Scholarship: 'Academic Excellence Award', Type: 'Merit-based', Recipients: '48', Deadline: 'Jan 20, 2027', Status: 'Active' },
+      { Scholarship: 'Future Leaders Grant', Type: 'Need-based', Recipients: '32', Deadline: 'Feb 05, 2027', Status: 'Active' },
+      { Scholarship: 'STEM Innovation Fund', Type: 'Departmental', Recipients: '18', Deadline: 'Dec 10, 2026', Status: 'Completed' },
+    ],
+  },
 } satisfies Record<string, ResourceConfig>
 
 export type AdminResourceKey = keyof typeof resourceConfigs
@@ -160,13 +268,21 @@ const singularResourceNames: Record<AdminResourceKey, string> = {
   examinations: 'Examination',
   notifications: 'Notification',
   payments: 'Payment',
+  refunds: 'Refund',
+  students: 'Student',
+  teachers: 'Teacher',
+  programs: 'Program',
+  questionBank: 'Question',
+  results: 'Result',
+  reports: 'Report',
+  scholarships: 'Scholarship',
 }
 
-const statToneClasses: Record<string, string> = {
-  blue: 'bg-blue-50 text-blue-600',
-  green: 'bg-emerald-50 text-emerald-600',
-  purple: 'bg-violet-50 text-violet-600',
-  amber: 'bg-amber-50 text-amber-600',
+const statTones: Record<string, { classes: string; icon: LucideIcon }> = {
+  blue: { classes: 'bg-blue-50 text-blue-600', icon: Users },
+  green: { classes: 'bg-emerald-50 text-emerald-600', icon: CheckCircle2 },
+  purple: { classes: 'bg-violet-50 text-violet-600', icon: GraduationCap },
+  amber: { classes: 'bg-amber-50 text-amber-600', icon: Clock3 },
 }
 
 function statusClass(status: string) {
@@ -177,14 +293,30 @@ function statusClass(status: string) {
   return 'bg-slate-100 text-slate-600'
 }
 
-export default function AdminResourcePage({ resourceKey }: { resourceKey: AdminResourceKey }) {
+export default function AdminResourcePage({
+  resourceKey,
+  initialAction,
+  pageTitle,
+  initialRows,
+}: {
+  resourceKey: AdminResourceKey
+  initialAction?: 'add' | 'edit'
+  pageTitle?: string
+  initialRows?: Array<Record<string, string>>
+}) {
   const config: ResourceConfig = resourceConfigs[resourceKey]
-  const [rows, setRows] = useState<Array<Record<string, string>>>(config.rows)
+  const [rows, setRows] = useState<Array<Record<string, string>>>(initialRows ?? config.rows)
   const [search, setSearch] = useState('')
-  const [modalOpen, setModalOpen] = useState(false)
-  const [editingIndex, setEditingIndex] = useState<number | null>(null)
-  const [formValues, setFormValues] = useState<Record<string, string>>({})
+  const [modalOpen, setModalOpen] = useState(Boolean(initialAction))
+  const [editingIndex, setEditingIndex] = useState<number | null>(initialAction === 'edit' ? 0 : null)
+  const [formValues, setFormValues] = useState<Record<string, string>>(() => (
+    initialAction === 'edit'
+      ? { ...config.rows[0] }
+      : Object.fromEntries(config.columns.map((column, index) => [column, index === config.columns.length - 1 && column.toLowerCase() === 'status' ? 'Active' : '']))
+  ))
   const [deleteTarget, setDeleteTarget] = useState<{ index: number; name: string } | null>(null)
+  const [selectedStudent, setSelectedStudent] = useState<(typeof studentsData)[number] | null>(null)
+  const [selectedTeacher, setSelectedTeacher] = useState<(typeof teachersData)[number] | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const toastTimer = useRef<number | null>(null)
 
@@ -193,6 +325,7 @@ export default function AdminResourcePage({ resourceKey }: { resourceKey: AdminR
     [rows, search],
   )
   const editableColumns = config.columns.filter((column) => column.toLowerCase() !== 'id')
+  const heading = pageTitle ?? config.title
 
   const openAddModal = () => {
     setEditingIndex(null)
@@ -204,6 +337,20 @@ export default function AdminResourcePage({ resourceKey }: { resourceKey: AdminR
     setEditingIndex(index)
     setFormValues({ ...rows[index] })
     setModalOpen(true)
+  }
+
+  const editSelectedTeacher = () => {
+    if (!selectedTeacher) return
+    const teacherIndex = rows.findIndex((row) => row.Teacher === selectedTeacher.name)
+    setSelectedTeacher(null)
+    if (teacherIndex >= 0) openEditModal(teacherIndex)
+  }
+
+  const editSelectedStudent = () => {
+    if (!selectedStudent) return
+    const studentIndex = rows.findIndex((row) => row.Student === selectedStudent.name)
+    setSelectedStudent(null)
+    if (studentIndex >= 0) openEditModal(studentIndex)
   }
 
   const saveRecord = (event: FormEvent<HTMLFormElement>) => {
@@ -238,8 +385,8 @@ export default function AdminResourcePage({ resourceKey }: { resourceKey: AdminR
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <div className="mb-2 flex items-center gap-1.5 text-xs text-slate-400"><span>Admin Portal</span><ChevronRight size={13} /><span>{config.title}</span></div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">{config.title}</h2>
+          <div className="mb-2 flex items-center gap-1.5 text-xs text-slate-400"><span>Admin Portal</span><ChevronRight size={13} /><span>{heading}</span></div>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">{heading}</h2>
           <p className="mt-1.5 text-sm text-slate-500">{config.description}</p>
         </div>
         <button type="button" onClick={openAddModal} className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-500 px-4 text-sm font-semibold text-white shadow-sm transition hover:brightness-105">
@@ -250,7 +397,7 @@ export default function AdminResourcePage({ resourceKey }: { resourceKey: AdminR
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
         {config.stats.map((stat) => (
           <article key={stat.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="mb-3 flex items-center justify-between"><p className="text-xs font-medium text-slate-500">{stat.label}</p><span className={`grid h-8 w-8 place-items-center rounded-lg ${statToneClasses[stat.tone]}`}><ArrowDownToLine size={15} /></span></div>
+            <div className="mb-3 flex items-center justify-between"><p className="text-xs font-medium text-slate-500">{stat.label}</p><span className={`grid h-8 w-8 place-items-center rounded-lg ${statTones[stat.tone].classes}`}><StatIcon icon={statTones[stat.tone].icon} /></span></div>
             <p className="text-2xl font-bold tracking-tight text-slate-800">{stat.value}</p>
             <p className="mt-1.5 text-[10px] text-slate-400">{stat.change}</p>
           </article>
@@ -274,7 +421,29 @@ export default function AdminResourcePage({ resourceKey }: { resourceKey: AdminR
                 const index = rows.indexOf(row)
                 return (
                   <tr key={`${row[editableColumns[0]]}-${index}`} className="transition hover:bg-slate-50/70">
-                    {config.columns.map((column) => <td key={column} className="whitespace-nowrap px-5 py-4 text-xs text-slate-600">{column.toLowerCase() === 'status' ? <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${statusClass(row[column] ?? '')}`}>{row[column]}</span> : <span className={column === editableColumns[0] ? 'font-semibold text-slate-800' : ''}>{row[column] || '—'}</span>}</td>)}
+                    {config.columns.map((column) => {
+                      const value = row[column] || '—'
+                      const linkedClass = classesData.find((classRecord) => classRecord.name === value)
+                      const teacher = resourceKey === 'teachers' && column === 'Teacher'
+                        ? teachersData.find((record) => record.name === value)
+                        : undefined
+                      const student = resourceKey === 'students' && column === 'Student'
+                        ? studentsData.find((record) => record.name === value)
+                        : undefined
+                      return (
+                        <td key={column} className="whitespace-nowrap px-5 py-4 text-xs text-slate-600">
+                          {column.toLowerCase() === 'status'
+                            ? <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${statusClass(row[column] ?? '')}`}>{row[column]}</span>
+                            : student
+                              ? <button type="button" onClick={() => setSelectedStudent(student)} className="cursor-pointer font-semibold text-slate-800 transition hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-500">{value}</button>
+                            : teacher
+                              ? <button type="button" onClick={() => setSelectedTeacher(teacher)} className="cursor-pointer font-semibold text-slate-800 transition hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-500">{value}</button>
+                            : linkedClass
+                              ? <Link to={`/admin/education/classes/${linkedClass.id}`} className="font-semibold text-blue-700 hover:text-blue-800 hover:underline">{value}</Link>
+                              : <span className={column === editableColumns[0] ? 'font-semibold text-slate-800' : ''}>{value}</span>}
+                        </td>
+                      )
+                    })}
                     <td className="whitespace-nowrap px-5 py-4 text-right">
                       <div className="inline-flex gap-1">
                         <button type="button" onClick={() => openEditModal(index)} aria-label={`Edit ${row[editableColumns[0]]}`} className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 transition hover:bg-blue-50 hover:text-blue-600"><Edit2 size={15} /></button>
@@ -293,7 +462,7 @@ export default function AdminResourcePage({ resourceKey }: { resourceKey: AdminR
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setModalOpen(false) }}>
           <form onSubmit={saveRecord} className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-            <div className="mb-5 flex items-start justify-between"><div><h3 className="text-lg font-bold text-slate-900">{editingIndex === null ? config.addLabel : `Edit ${config.title}`}</h3><p className="mt-1 text-xs text-slate-500">Enter the details below to save this record.</p></div><button type="button" aria-label="Close dialog" onClick={() => setModalOpen(false)} className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100"><X size={17} /></button></div>
+            <div className="mb-5 flex items-start justify-between"><div><h3 className="text-lg font-bold text-slate-900">{editingIndex === null ? config.addLabel : `Edit ${singularResourceNames[resourceKey]}`}</h3><p className="mt-1 text-xs text-slate-500">Enter the details below to save this record.</p></div><button type="button" aria-label="Close dialog" onClick={() => setModalOpen(false)} className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100"><X size={17} /></button></div>
             <div className="grid gap-4 sm:grid-cols-2">
               {editableColumns.map((column) => (
                 <label key={column} className="grid gap-1.5 text-xs font-semibold text-slate-600">
@@ -315,6 +484,20 @@ export default function AdminResourcePage({ resourceKey }: { resourceKey: AdminR
         onCancel={() => setDeleteTarget(null)}
         onConfirm={confirmDelete}
       />
+      {selectedTeacher && (
+        <TeacherDetailsModal
+          teacher={selectedTeacher}
+          onClose={() => setSelectedTeacher(null)}
+          onEdit={editSelectedTeacher}
+        />
+      )}
+      {selectedStudent && (
+        <StudentDetailsModal
+          student={selectedStudent}
+          onClose={() => setSelectedStudent(null)}
+          onEdit={editSelectedStudent}
+        />
+      )}
       {toast && (
         <div role="status" aria-live="polite" className="fixed bottom-5 right-5 z-[80] rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-lg">
           {toast}
@@ -322,4 +505,8 @@ export default function AdminResourcePage({ resourceKey }: { resourceKey: AdminR
       )}
     </div>
   )
+}
+
+function StatIcon({ icon: Icon }: { icon: LucideIcon }) {
+  return <Icon size={15} />
 }

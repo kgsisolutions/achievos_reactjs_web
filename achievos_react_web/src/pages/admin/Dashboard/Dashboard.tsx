@@ -6,6 +6,7 @@ import {
   BookOpen,
   CalendarDays,
   CheckCircle2,
+  ChevronLeft,
   ChevronRight,
   Clock3,
   GraduationCap,
@@ -81,6 +82,233 @@ const initialTasks = [
   { id: 'payments', label: 'Follow up on pending tuition payments', done: false },
   { id: 'rooms', label: 'Confirm examination room assignments', done: true },
 ]
+
+type ActivityCategory = 'Exam' | 'Class/Event' | 'Meeting'
+type CampusActivity = { time: string; title: string; category: ActivityCategory }
+type Holiday = { date: Date; name: string; description: string; tone: 'red' | 'amber' }
+
+const fixedHolidays = [
+  { month: 0, day: 1, name: "New Year's Day", description: 'New year celebration', tone: 'amber' as const },
+  { month: 0, day: 26, name: 'Republic Day', description: 'National holiday', tone: 'red' as const },
+  { month: 7, day: 15, name: 'Independence Day', description: 'National holiday', tone: 'red' as const },
+  { month: 11, day: 25, name: 'Christmas Day', description: 'Major holiday', tone: 'amber' as const },
+]
+
+const diwaliDates: Record<number, { month: number; day: number }> = {
+  2025: { month: 9, day: 20 },
+  2026: { month: 10, day: 8 },
+  2027: { month: 9, day: 29 },
+  2028: { month: 9, day: 17 },
+  2029: { month: 10, day: 5 },
+  2030: { month: 9, day: 26 },
+}
+
+const activitySchedules: CampusActivity[][] = [
+  [
+    { time: '09:00 AM', title: 'Mathematics II Examination', category: 'Exam' },
+    { time: '11:30 AM', title: 'Classroom learning session', category: 'Class/Event' },
+    { time: '02:00 PM', title: 'Faculty coordination meeting', category: 'Meeting' },
+  ],
+  [
+    { time: '08:30 AM', title: 'Science practical session', category: 'Class/Event' },
+    { time: '10:00 AM', title: 'Mid-term assessment', category: 'Exam' },
+    { time: '03:00 PM', title: 'Department planning meeting', category: 'Meeting' },
+  ],
+  [
+    { time: '09:30 AM', title: 'English literature class', category: 'Class/Event' },
+    { time: '01:00 PM', title: 'Examination review session', category: 'Exam' },
+  ],
+  [
+    { time: '10:00 AM', title: 'Campus community event', category: 'Class/Event' },
+    { time: '02:30 PM', title: 'Academic committee meeting', category: 'Meeting' },
+  ],
+]
+
+const activityStyles: Record<ActivityCategory, { dot: string; badge: string }> = {
+  Exam: { dot: 'bg-blue-500', badge: 'bg-blue-50 text-blue-700' },
+  'Class/Event': { dot: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-700' },
+  Meeting: { dot: 'bg-violet-500', badge: 'bg-violet-50 text-violet-700' },
+}
+
+function getMajorHolidays(year: number, month: number): Holiday[] {
+  const holidays = fixedHolidays
+    .filter((holiday) => holiday.month === month)
+    .map((holiday) => ({
+      date: new Date(year, holiday.month, holiday.day),
+      name: holiday.name,
+      description: holiday.description,
+      tone: holiday.tone,
+    }))
+  const diwali = diwaliDates[year]
+  if (diwali?.month === month) {
+    holidays.push({
+      date: new Date(year, diwali.month, diwali.day),
+      name: 'Diwali',
+      description: 'Festival of lights',
+      tone: 'amber',
+    })
+  }
+  return holidays.sort((first, second) => first.date.getTime() - second.date.getTime())
+}
+
+function findHoliday(date: Date): Holiday | undefined {
+  return getMajorHolidays(date.getFullYear(), date.getMonth()).find((holiday) => holiday.date.getDate() === date.getDate())
+}
+
+function getActivities(date: Date): CampusActivity[] {
+  if (date.getDay() === 0 || findHoliday(date)) return []
+  return activitySchedules[(date.getDate() + date.getMonth()) % activitySchedules.length]
+}
+
+function formatLongDate(date: Date) {
+  return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+}
+
+function CampusCalendar() {
+  const today = new Date()
+  const [visibleMonth, setVisibleMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1))
+  const [selectedDate, setSelectedDate] = useState(() => new Date(today.getFullYear(), today.getMonth(), today.getDate()))
+  const firstDay = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1)
+  const calendarStart = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1 - firstDay.getDay())
+  const dates = Array.from({ length: 42 }, (_, index) => new Date(calendarStart.getFullYear(), calendarStart.getMonth(), calendarStart.getDate() + index))
+  const selectedHoliday = findHoliday(selectedDate)
+  const selectedActivities = getActivities(selectedDate)
+  const followingMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1)
+  const upcomingHolidays = [
+    ...getMajorHolidays(visibleMonth.getFullYear(), visibleMonth.getMonth()),
+    ...getMajorHolidays(followingMonth.getFullYear(), followingMonth.getMonth()),
+  ]
+    .filter((holiday) => holiday.date >= new Date(today.getFullYear(), today.getMonth(), today.getDate()))
+    .sort((first, second) => first.date.getTime() - second.date.getTime())
+    .slice(0, 5)
+
+  const changeMonth = (amount: number) => {
+    const nextMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + amount, 1)
+    setVisibleMonth(nextMonth)
+    setSelectedDate(nextMonth)
+  }
+
+  const goToToday = () => {
+    const currentDay = new Date()
+    const todayDate = new Date(currentDay.getFullYear(), currentDay.getMonth(), currentDay.getDate())
+    setVisibleMonth(new Date(currentDay.getFullYear(), currentDay.getMonth(), 1))
+    setSelectedDate(todayDate)
+  }
+
+  const selectDate = (date: Date) => {
+    setSelectedDate(date)
+    if (date.getMonth() !== visibleMonth.getMonth() || date.getFullYear() !== visibleMonth.getFullYear()) {
+      setVisibleMonth(new Date(date.getFullYear(), date.getMonth(), 1))
+    }
+  }
+
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div>
+          <h2 className="text-base font-bold text-slate-900">Campus Calendar &amp; Major Holidays</h2>
+          <p className="mt-1 text-xs text-slate-500">Plan campus activities and keep important dates in view.</p>
+        </div>
+        <div className="flex flex-wrap gap-3 text-[10px] font-medium text-slate-500">
+          {(Object.keys(activityStyles) as ActivityCategory[]).map((category) => (
+            <span key={category} className="inline-flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${activityStyles[category].dot}`} />{category}</span>
+          ))}
+          <span className="inline-flex items-center gap-1.5"><span className="grid h-3.5 w-3.5 place-items-center rounded bg-rose-100 text-[8px] font-bold text-rose-700">H</span>Major holiday</span>
+        </div>
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.85fr)]">
+        <div className="min-w-0">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1">
+              <button type="button" aria-label="Previous month" onClick={() => changeMonth(-1)} className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-blue-600"><ChevronLeft size={17} /></button>
+              <button type="button" aria-label="Next month" onClick={() => changeMonth(1)} className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-blue-600"><ChevronRight size={17} /></button>
+              <h3 className="ml-2 text-sm font-bold text-slate-800">{visibleMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h3>
+            </div>
+            <button type="button" onClick={goToToday} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">Today</button>
+          </div>
+          <div className="mb-1 grid grid-cols-7">
+            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+              <span key={day} className="py-2 text-center text-[10px] font-bold uppercase tracking-wide text-slate-400">{day}</span>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 gap-1.5">
+            {dates.map((date) => {
+              const isSelected = date.toDateString() === selectedDate.toDateString()
+              const isToday = date.toDateString() === today.toDateString()
+              const isInMonth = date.getMonth() === visibleMonth.getMonth()
+              const holiday = findHoliday(date)
+              const activities = getActivities(date)
+              const holidayTone = holiday?.tone === 'red'
+                ? 'border-rose-100 bg-rose-50'
+                : 'border-amber-100 bg-amber-50'
+              return (
+                <button
+                  key={date.toISOString()}
+                  type="button"
+                  aria-label={`${formatLongDate(date)}${holiday ? `, ${holiday.name}` : ''}`}
+                  aria-pressed={isSelected}
+                  onClick={() => selectDate(date)}
+                  className={`relative flex min-h-[59px] flex-col items-center justify-between rounded-lg border p-1.5 transition sm:min-h-[68px] ${isSelected ? 'border-blue-600 bg-blue-600 text-white shadow-sm' : holiday ? holidayTone : 'border-transparent bg-slate-50 text-slate-700 hover:border-blue-200 hover:bg-blue-50'} ${isInMonth ? '' : 'opacity-40'}`}
+                >
+                  <span className={`text-xs font-semibold ${!isSelected && isToday ? 'grid h-5 w-5 place-items-center rounded-full bg-blue-100 text-blue-700' : ''}`}>{date.getDate()}</span>
+                  {holiday && <span className={`absolute right-1 top-1 grid h-3.5 w-3.5 place-items-center rounded text-[8px] font-bold ${holiday.tone === 'red' ? 'bg-rose-200 text-rose-800' : 'bg-amber-200 text-amber-800'}`}>H</span>}
+                  <span className="flex h-2 items-center gap-1">
+                    {activities.slice(0, 3).map((activity, index) => <span key={`${activity.category}-${index}`} title={`${activity.category}: ${activity.title}`} className={`h-1.5 w-1.5 rounded-full ${activityStyles[activity.category].dot}`} />)}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <aside className="border-t border-slate-100 pt-5 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
+          <div className="mb-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Selected day</p>
+            <h3 className="mt-1 text-sm font-bold text-slate-800">{formatLongDate(selectedDate)}</h3>
+          </div>
+          {selectedHoliday && (
+            <div className={`mb-4 rounded-xl border p-3 ${selectedHoliday.tone === 'red' ? 'border-rose-200 bg-rose-50' : 'border-amber-200 bg-amber-50'}`}>
+              <p className={`text-xs font-bold ${selectedHoliday.tone === 'red' ? 'text-rose-800' : 'text-amber-800'}`}>{selectedHoliday.name}</p>
+              <p className={`mt-1 text-[10px] ${selectedHoliday.tone === 'red' ? 'text-rose-700' : 'text-amber-700'}`}>{selectedHoliday.description} · Campus holiday</p>
+            </div>
+          )}
+          <div>
+            <h4 className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Day activities</h4>
+            {selectedActivities.length ? (
+              <div className="space-y-2.5">
+                {selectedActivities.map((activity) => (
+                  <article key={`${activity.time}-${activity.title}`} className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3">
+                    <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${activityStyles[activity.category].dot}`} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] font-semibold text-slate-500">{activity.time}</p>
+                      <p className="mt-0.5 text-xs font-semibold text-slate-800">{activity.title}</p>
+                    </div>
+                    <span className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-semibold ${activityStyles[activity.category].badge}`}>{activity.category}</span>
+                  </article>
+                ))}
+              </div>
+            ) : <p className="rounded-xl bg-slate-50 px-3 py-4 text-xs text-slate-500">{selectedHoliday ? 'No campus activities are scheduled for this holiday.' : 'No activities are scheduled for this day.'}</p>}
+          </div>
+          <div className="mt-5 border-t border-slate-100 pt-4">
+            <h4 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Upcoming Major Holidays</h4>
+            {upcomingHolidays.length ? (
+              <ul className="space-y-2">
+                {upcomingHolidays.map((holiday) => (
+                  <li key={`${holiday.name}-${holiday.date.toISOString()}`} className="flex items-center justify-between gap-3">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${holiday.tone === 'red' ? 'bg-rose-500' : 'bg-amber-500'}`} />
+                    <span className="min-w-0 flex-1 truncate text-xs font-medium text-slate-700">{holiday.name}</span>
+                    <time className="shrink-0 text-[10px] text-slate-400">{holiday.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</time>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="text-xs text-slate-400">No major holidays in these months.</p>}
+          </div>
+        </aside>
+      </div>
+    </section>
+  )
+}
 
 function ClickableCard({
   children,
@@ -190,6 +418,8 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
+
+      <CampusCalendar />
 
       <section>
         <div className="mb-3 flex items-end justify-between gap-3">
