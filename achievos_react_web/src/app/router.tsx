@@ -17,6 +17,7 @@ import EducationOverview from '../pages/super-admin/Education/EducationOverview'
 import StudentDashboard from '../pages/student/Dashboard/Dashboard'
 import MyProfile from '../pages/student/Profile/MyProfile'
 import LiveSessionExam from '../pages/student/examinations/LiveSessionExam'
+import TeacherDashboard from '../pages/teacher/Dashboard/Dashboard'
 function ProtectedRoute({ allowedRoles }: { allowedRoles: Role[] }) {
   const { user } = useAuth()
   if (!user) return <Navigate to="/login" replace />
@@ -110,7 +111,7 @@ export default function AppRoutes() {
         <Route path="/admin" element={<Dashboard />} />
       </Route>
       <Route element={<ProtectedRoute allowedRoles={['teacher']} />}>
-        <Route path="/teacher" element={<Dashboard />} />
+        <Route path="/teacher" element={<TeacherDashboard />} />
       </Route>
       <Route element={<ProtectedRoute allowedRoles={['student']} />}>
         <Route path="/student" element={<StudentDashboard />} />
