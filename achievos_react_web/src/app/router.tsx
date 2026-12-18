@@ -17,7 +17,6 @@ import EducationOverview from '../pages/super-admin/Education/EducationOverview'
 import StudentDashboard from '../pages/student/Dashboard/Dashboard'
 import MyProfile from '../pages/student/Profile/MyProfile'
 import LiveSessionExam from '../pages/student/examinations/LiveSessionExam'
-import TeacherDashboard from '../pages/teacher/Dashboard/Dashboard'
 function ProtectedRoute({ allowedRoles }: { allowedRoles: Role[] }) {
   const { user } = useAuth()
   if (!user) return <Navigate to="/login" replace />
@@ -108,7 +107,23 @@ export default function AppRoutes() {
         </Route>
       </Route>
       <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
-        <Route path="/admin" element={<Dashboard />} />
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="education" element={<AdminEducationOverview />} />
+          <Route path="education/academic-years" element={<AcademicYears />} />
+          <Route path="education/classes" element={<Classes />} />
+          <Route path="education/degrees" element={<Degrees />} />
+          <Route path="education/education-types" element={<EducationTypes />} />
+          <Route path="education/streams" element={<Streams />} />
+          <Route path="education/subjects" element={<Subjects />} />
+          <Route path="education/topics" element={<Topics />} />
+          <Route path="enrollments" element={<EnrollmentList />} />
+          <Route path="examinations" element={<ExamList />} />
+          <Route path="notifications" element={<Notifications />} />
+          <Route path="payments" element={<PaymentList />} />
+          <Route path="profile" element={<AdminProfile />} />
+        </Route>
       </Route>
       <Route element={<ProtectedRoute allowedRoles={['teacher']} />}>
         <Route path="/teacher" element={<TeacherDashboard />} />

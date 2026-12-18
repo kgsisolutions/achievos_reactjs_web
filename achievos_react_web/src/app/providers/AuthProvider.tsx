@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 
 export type Role = 'super_admin' | 'admin' | 'teacher' | 'student'
 
@@ -12,6 +12,7 @@ type AuthContextValue = {
   user: User | null
   login: (email: string, password: string) => LoginResult
   logout: () => void
+  updateProfile: (updates: Pick<User, 'name' | 'email'>) => void
 }
 
 type LoginResult = { success: true; user: User } | { success: false; message: string }
@@ -69,7 +70,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null)
   }
 
-  const value = useMemo(() => ({ user, login, logout }), [user])
+  const updateProfile = useCallback((updates: Pick<User, 'name' | 'email'>) => {
+    if (!user) throw new Error('Cannot update a profile without an authenticated user.')
+    const updatedUser = { ...user, ...updates }
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(updatedUser))
+    setUser(updatedUser)
+  }, [user])
+
+  const value = useMemo(() => ({ user, login, logout, updateProfile }), [user, updateProfile])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
