@@ -1,4 +1,4 @@
-import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { useAuth, type Role } from './providers/AuthProvider'
 import Login from '../pages/auth/Login'
 import ForgotPassword from '../pages/auth/ForgotPassword'
@@ -17,74 +17,27 @@ import EducationOverview from '../pages/super-admin/Education/EducationOverview'
 import StudentDashboard from '../pages/student/Dashboard/Dashboard'
 import MyProfile from '../pages/student/Profile/MyProfile'
 import LiveSessionExam from '../pages/student/examinations/LiveSessionExam'
+import TeacherDashboard from '../pages/teacher/Dashboard/Dashboard'
+import AdminLayout from '../layouts/AdminLayout'
+import AdminDashboard from '../pages/admin/Dashboard/Dashboard'
+import AdminEducationOverview from '../pages/admin/Education/Education'
+import AcademicYears from '../pages/admin/Education/AcademicYears'
+import Classes from '../pages/admin/Education/Classes'
+import Degrees from '../pages/admin/Education/Degrees'
+import EducationTypes from '../pages/admin/Education/EducationTypes'
+import Streams from '../pages/admin/Education/Streams'
+import Subjects from '../pages/admin/Education/Subjects'
+import Topics from '../pages/admin/Education/Topics'
+import EnrollmentList from '../pages/admin/Enrollments/EnrollmentList'
+import ExamList from '../pages/admin/Examinations/ExamList'
+import Notifications from '../pages/admin/notifications/Notifications'
+import PaymentList from '../pages/admin/Payments/PaymentList'
+import AdminProfile from '../pages/admin/AdminProfile'
 function ProtectedRoute({ allowedRoles }: { allowedRoles: Role[] }) {
   const { user } = useAuth()
   if (!user) return <Navigate to="/login" replace />
   if (!allowedRoles.includes(user.role)) return <Navigate to="/unauthorized" replace />
   return <Outlet />
-}
-
-const roleLabels: Record<Role, string> = {
-  super_admin: 'Super Admin',
-  admin: 'Admin',
-  teacher: 'Teacher',
-  student: 'Student',
-}
-
-/** Placeholder home for the Admin, Teacher and Student portals until their screens are built. */
-function Dashboard() {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
-  if (!user) return null
-
-  const features: Record<Role, string[]> = {
-    super_admin: ['Manage organizations', 'Manage users and roles', 'View system reports', 'Audit configuration'],
-    admin: ['Manage students and teachers', 'Manage programs', 'Schedule examinations', 'View reports'],
-    teacher: ['View assigned classes', 'Manage questions', 'Record results', 'View student performance'],
-    student: ['View enrolled programs', 'Take examinations', 'View results', 'Manage profile'],
-  }
-
-  const handleLogout = () => {
-    logout()
-    navigate('/login', { replace: true })
-  }
-
-  return (
-    <main className="dashboard-page">
-      <aside className="dashboard-sidebar">
-        <div className="sidebar-brand">
-          <div className="brand-mark">A</div>
-          <span>Achievos</span>
-        </div>
-        <nav aria-label="Main navigation">
-          <button className="nav-item active" type="button">Dashboard</button>
-          {features[user.role].slice(0, 3).map((feature) => (
-            <button className="nav-item" type="button" key={feature}>{feature}</button>
-          ))}
-        </nav>
-      </aside>
-
-      <section className="dashboard-content">
-        <header className="dashboard-header">
-          <div>
-            <p className="eyebrow">{roleLabels[user.role]} portal</p>
-            <h1>Welcome, {user.name}</h1>
-          </div>
-          <button type="button" className="logout-button" onClick={handleLogout}>Log out</button>
-        </header>
-
-        <div className="dashboard-grid">
-          {features[user.role].map((feature, index) => (
-            <article className="feature-card" key={feature}>
-              <span className="feature-number">{index + 1}</span>
-              <h2>{feature}</h2>
-              <p>Available for {roleLabels[user.role]} users.</p>
-            </article>
-          ))}
-        </div>
-      </section>
-    </main>
-  )
 }
 
 export default function AppRoutes() {
