@@ -347,10 +347,12 @@ export function resetSampleData() {
   commit(seed())
 }
 
-/* ---------- Education sample data ----------
-   Learning progress is worked out from each student's id, so every
-   student (seeded or added later) gets stable sample numbers without
-   changing what is stored. Replace with the results API later.
+/* ---------- Examination module sample data ----------
+   Shaped like the "Unified Examination Module" design: exam_programs,
+   subjects/topics, questions, exam_sessions, exam_attempts and the
+   subject/topic results. Attempts are worked out from each student's id,
+   so every student (seeded or added later) gets stable sample results
+   without changing what is stored. Replace with the exam API later.
 ------------------------------------------------------------------- */
 
 /** PG courses a degree student can aim for, by degree course (same list as the registration form). */
@@ -363,38 +365,88 @@ export const HIGHER_STUDIES: Record<string, string[]> = {
   BBM: ['MBA', 'PGDM', 'M.Com'],
 }
 
-/** Mock tests in each kit. */
-export const KIT_TESTS: Record<Standard, number> = { '10th': 10, Intermediate: 20, PGMTK: 15, 'NSDC Degree': 12 }
+export type ExamLevel = 'INTERMEDIATE' | 'DEGREE'
+export type ExamProgramCode = 'DAILY_LIVE' | 'WEEKLY_GRAND' | 'FINAL_SCHOLARSHIP'
 
-/** Score a learner needs in the 10th test to qualify for the scholarship. */
-export const SCHOLARSHIP_CUTOFF = 75
-
-export function subjectsFor(standard: Standard, course = ''): string[] {
-  if (standard === '10th') return ['Mathematics', 'Science', 'Social Studies', 'English']
-  if (standard === 'Intermediate') return course === 'BiPC' ? ['Botany', 'Zoology', 'Physics', 'Chemistry'] : ['Mathematics', 'Physics', 'Chemistry']
-  if (standard === 'PGMTK') return ['Quantitative Aptitude', 'Analytical Reasoning', 'English', 'Subject Knowledge']
-  return ['Quantitative Aptitude', 'Reasoning', 'Communication', 'Domain Skills']
+export type ExamProgram = {
+  code: ExamProgramCode
+  name: string
+  schedule: string
+  durationMinutes: number
+  totalQuestions: number
+  syllabus: string
 }
 
-// Typical average per subject, so some subjects come out weaker than others.
-const SUBJECT_BASE: Record<string, number> = {
-  Mathematics: 57, Science: 66, 'Social Studies': 70, English: 72,
-  Physics: 60, Chemistry: 68, Botany: 73, Zoology: 71,
-  'Quantitative Aptitude': 58, 'Analytical Reasoning': 50, Reasoning: 52,
-  'Subject Knowledge': 66, Communication: 69, 'Domain Skills': 63,
+/** exam_programs: the three confirmed exam patterns, shared by Intermediate and Degree. */
+export const EXAM_PROGRAMS: ExamProgram[] = [
+  { code: 'DAILY_LIVE', name: 'Daily Live', schedule: 'Mon–Sat', durationMinutes: 60, totalQuestions: 60, syllabus: 'Student picks subject and topics' },
+  { code: 'WEEKLY_GRAND', name: 'Weekly Grand', schedule: 'Sunday', durationMinutes: 60, totalQuestions: 60, syllabus: "Admin sets the week's topics" },
+  { code: 'FINAL_SCHOLARSHIP', name: 'Final Scholarship', schedule: 'Every 30 days', durationMinutes: 180, totalQuestions: 160, syllabus: 'Admin sets the syllabus' },
+]
+
+export const EXAM_LEVEL_LABELS: Record<ExamLevel, string> = { INTERMEDIATE: 'Intermediate', DEGREE: 'Degree' }
+
+/** Which exam level a registration belongs to. 10th students are not part of the exam module yet. */
+export function examLevelFor(standard: Standard): ExamLevel | null {
+  if (standard === 'Intermediate') return 'INTERMEDIATE'
+  if (standard === 'PGMTK' || standard === 'NSDC Degree') return 'DEGREE'
+  return null
 }
 
-export type LearnerProgress = {
-  testsTaken: number
-  kitTests: number
-  /** Share of the kit finished, 0–100. */
-  kitProgress: number
-  /** Average across all tests taken, 0–100; null before the first test. */
-  averageScore: number | null
-  latestScore: number | null
-  subjectScores: Record<string, number>
-  /** Degree students only: the PG course they are preparing for. */
-  pgCourse: string | null
+/** subjects → topics, with a typical score per topic so some come out weaker than others. */
+const SUBJECT_TOPICS: Record<string, Array<[topic: string, typicalScore: number]>> = {
+  Mathematics: [['Integration', 41], ['Probability', 46], ['Matrices', 63], ['Trigonometry', 58]],
+  Physics: [['Rotational Motion', 44], ['Electrostatics', 50], ['Optics', 61], ['Thermodynamics', 57]],
+  Chemistry: [['Chemical Bonding', 67], ['Organic Chemistry Basics', 55], ['Chemical Equilibrium', 61]],
+  Botany: [['Plant Physiology', 68], ['Genetics', 56]],
+  Zoology: [['Human Physiology', 66], ['Animal Diversity', 72]],
+  'Quantitative Aptitude': [['Percentages', 64], ['Time and Work', 52], ['Data Interpretation', 47]],
+  Reasoning: [['Coding-Decoding', 61], ['Seating Arrangement', 45], ['Syllogisms', 56]],
+  English: [['Grammar', 70], ['Reading Comprehension', 63]],
+  'Computer Awareness': [['Python Basics', 58], ['SQL Basics', 53]],
+}
+
+export const LEVEL_SUBJECTS: Record<ExamLevel, string[]> = {
+  INTERMEDIATE: ['Mathematics', 'Physics', 'Chemistry', 'Botany', 'Zoology'],
+  DEGREE: ['Quantitative Aptitude', 'Reasoning', 'English', 'Computer Awareness'],
+}
+
+export function examSubjectsFor(student: Student): string[] {
+  const level = examLevelFor(student.standard)
+  if (level === 'INTERMEDIATE') return student.course === 'BiPC' ? ['Botany', 'Zoology', 'Physics', 'Chemistry'] : ['Mathematics', 'Physics', 'Chemistry']
+  if (level === 'DEGREE') return LEVEL_SUBJECTS.DEGREE
+  return []
+}
+
+export function topicsOf(subject: string): string[] {
+  return (SUBJECT_TOPICS[subject] ?? []).map(([topic]) => topic)
+}
+
+/** questions: active questions per topic in the question bank. The Degree bank is still small. */
+export const QUESTION_BANK: Record<string, number> = {
+  Integration: 142, Probability: 118, Matrices: 96, Trigonometry: 124,
+  'Rotational Motion': 88, Electrostatics: 102, Optics: 76, Thermodynamics: 91,
+  'Chemical Bonding': 110, 'Organic Chemistry Basics': 84, 'Chemical Equilibrium': 72,
+  'Plant Physiology': 64, Genetics: 58, 'Human Physiology': 70, 'Animal Diversity': 52,
+  Percentages: 22, 'Time and Work': 18, 'Data Interpretation': 14,
+  'Coding-Decoding': 16, 'Seating Arrangement': 12, Syllogisms: 15,
+  Grammar: 20, 'Reading Comprehension': 9, 'Python Basics': 11, 'SQL Basics': 7,
+}
+
+export type TopicResult = { subject: string; total: number; correct: number; wrong: number; unanswered: number }
+
+/** One exam_attempts row with its exam_results and exam_result_topics. */
+export type ExamAttempt = {
+  code: ExamProgramCode
+  date: string
+  status: 'SUBMITTED' | 'AUTO_SUBMITTED'
+  totalQuestions: number
+  correct: number
+  wrong: number
+  unanswered: number
+  /** Marks obtained / total marks × 100 (1 mark each, no negative marking). */
+  percentage: number
+  topics: Record<string, TopicResult>
 }
 
 function hashId(id: string) {
@@ -404,51 +456,150 @@ function hashId(id: string) {
 }
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
+const inDays = (n: number) => daysAgo(-n)
 
-export function learnerProgress(student: Student): LearnerProgress {
-  const r = rng(hashId(student.id))
-  const kitTests = KIT_TESTS[student.standard]
-  const paid = student.paymentStatus === 'Paid' || student.paymentStatus === 'Pay at college'
-  const days = Math.max(0, Math.round((Date.now() - new Date(`${student.registeredOn}T00:00:00`).getTime()) / 86400000))
-  const testsTaken = paid ? clamp(Math.floor(days * (0.2 + r() * 0.35) + r() * 2), 0, kitTests) : 0
-  const ability = (r() - 0.5) * 34
-  const subjects = subjectsFor(student.standard, student.course)
-  const subjectScores: Record<string, number> = {}
-  subjects.forEach((sub) => {
-    subjectScores[sub] = Math.round(clamp((SUBJECT_BASE[sub] ?? 62) + ability + (r() - 0.5) * 22, 12, 99))
+/** The date n days ago as YYYY-MM-DD, matching the dates used in the sample data. */
+export const isoDaysAgo = (n: number) => daysAgo(n)
+const dayOfWeek = (isoDate: string) => new Date(`${isoDate}T00:00:00`).getDay()
+
+/** Days since the last Final Scholarship exam; the next one is 30 days after it. */
+const LAST_FINAL_DAYS_AGO = 18
+
+function makeAttempt(
+  r: () => number,
+  code: ExamProgramCode,
+  date: string,
+  topics: Array<[subject: string, topic: string]>,
+  ability: number,
+): ExamAttempt {
+  const program = EXAM_PROGRAMS.find((p) => p.code === code)!
+  const autoSubmitted = r() < (code === 'FINAL_SCHOLARSHIP' ? 0.14 : 0.06)
+  const skipShare = autoSubmitted ? 0.12 + r() * 0.18 : r() * 0.1
+  const perTopic = Math.floor(program.totalQuestions / topics.length)
+  let extra = program.totalQuestions - perTopic * topics.length
+  const result: Record<string, TopicResult> = {}
+  let correct = 0
+  let wrong = 0
+  let unanswered = 0
+  topics.forEach(([subject, topic]) => {
+    const total = perTopic + (extra-- > 0 ? 1 : 0)
+    const typical = (SUBJECT_TOPICS[subject] ?? []).find(([t]) => t === topic)?.[1] ?? 60
+    const accuracy = clamp(typical + ability + (r() - 0.5) * 26, 5, 98) / 100
+    const skipped = Math.round(total * skipShare)
+    const right = Math.round((total - skipped) * accuracy)
+    result[topic] = { subject, total, correct: right, wrong: total - skipped - right, unanswered: skipped }
+    correct += right
+    wrong += total - skipped - right
+    unanswered += skipped
   })
-  const mean = subjects.reduce((sum, sub) => sum + subjectScores[sub], 0) / subjects.length
-  const options = HIGHER_STUDIES[student.course] ?? []
-  const pgCourse = student.standard === 'PGMTK' && options.length ? options[Math.floor(r() * options.length)] : null
   return {
-    testsTaken,
-    kitTests,
-    kitProgress: Math.round((testsTaken / kitTests) * 100),
-    averageScore: testsTaken ? Math.round(mean) : null,
-    latestScore: testsTaken ? Math.round(clamp(mean + (r() - 0.4) * 14, 10, 100)) : null,
-    subjectScores: testsTaken ? subjectScores : {},
-    pgCourse,
+    code,
+    date,
+    status: autoSubmitted ? 'AUTO_SUBMITTED' : 'SUBMITTED',
+    totalQuestions: program.totalQuestions,
+    correct,
+    wrong,
+    unanswered,
+    percentage: Math.round((correct / program.totalQuestions) * 100),
+    topics: result,
   }
 }
 
-export type ScheduledExam = {
-  id: string
-  name: string
-  standard: Standard
-  date: string
-  mode: 'Online' | 'At college'
-  durationMins: number
+const attemptCache = new Map<string, ExamAttempt[]>()
+
+/** The last 28 days of exam attempts for a student (sample data). */
+export function studentAttempts(student: Student): ExamAttempt[] {
+  const level = examLevelFor(student.standard)
+  const enrolled = student.paymentStatus === 'Paid' || student.paymentStatus === 'Pay at college'
+  if (!level || !enrolled) return []
+  const key = `${student.id}|${student.registeredOn}|${student.course}`
+  const cached = attemptCache.get(key)
+  if (cached) return cached
+
+  const r = rng(hashId(student.id) ^ 0x2f6b)
+  const ability = (r() - 0.5) * 30
+  const diligence = 0.25 + r() * 0.6
+  const subjects = examSubjectsFor(student)
+  const allTopics = subjects.flatMap((subject) => topicsOf(subject).map((topic) => [subject, topic] as [string, string]))
+  const attempts: ExamAttempt[] = []
+
+  for (let d = 27; d >= 0; d--) {
+    const date = daysAgo(d)
+    if (date < student.registeredOn) continue
+    if (d === LAST_FINAL_DAYS_AGO && r() < 0.85) {
+      attempts.push(makeAttempt(r, 'FINAL_SCHOLARSHIP', date, allTopics, ability))
+    } else if (dayOfWeek(date) === 0) {
+      if (r() < 0.5 + diligence * 0.45) attempts.push(makeAttempt(r, 'WEEKLY_GRAND', date, allTopics, ability))
+    } else if (r() < diligence) {
+      const subject = subjects[Math.floor(r() * subjects.length)]
+      const topics = topicsOf(subject)
+      const count = 1 + Math.floor(r() * Math.min(3, topics.length))
+      const start = Math.floor(r() * topics.length)
+      const chosen = Array.from({ length: count }, (_, i) => [subject, topics[(start + i) % topics.length]] as [string, string])
+      attempts.push(makeAttempt(r, 'DAILY_LIVE', date, chosen, ability))
+    }
+  }
+  attemptCache.set(key, attempts)
+  return attempts
 }
 
-const inDays = (n: number) => daysAgo(-n)
+export type ExamSessionStatus = 'DRAFT' | 'SCHEDULED' | 'LIVE' | 'CLOSED' | 'CANCELLED'
 
-export const UPCOMING_EXAMS: ScheduledExam[] = [
-  { id: 'exm-1', name: 'EAMCET full mock 4', standard: 'Intermediate', date: inDays(3), mode: 'Online', durationMins: 180 },
-  { id: 'exm-2', name: 'NSDC skills assessment', standard: 'NSDC Degree', date: inDays(6), mode: 'At college', durationMins: 90 },
-  { id: 'exm-3', name: '10th scholarship test', standard: '10th', date: inDays(12), mode: 'At college', durationMins: 120 },
-  { id: 'exm-4', name: 'PG entrance mock 3', standard: 'PGMTK', date: inDays(19), mode: 'Online', durationMins: 150 },
-  { id: 'exm-5', name: 'EAMCET grand test', standard: 'Intermediate', date: inDays(27), mode: 'Online', durationMins: 180 },
-]
+/** One exam_sessions row with its exam_session_topics. */
+export type ExamSession = {
+  id: string
+  code: ExamProgramCode
+  title: string
+  /** null means open to both levels. */
+  level: ExamLevel | null
+  date: string
+  status: ExamSessionStatus
+  topics: string[]
+}
+
+/** Recent and upcoming exam sessions around today (sample data). */
+export function examSessions(): ExamSession[] {
+  const today = daysAgo(0)
+  const toSunday = (7 - dayOfWeek(today)) % 7
+  const nextSunday = inDays(toSunday === 0 ? 7 : toSunday)
+  const lastSunday = daysAgo(dayOfWeek(today) === 0 ? 7 : dayOfWeek(today))
+  const nextFinal = inDays(30 - LAST_FINAL_DAYS_AGO)
+  const lastFinal = daysAgo(LAST_FINAL_DAYS_AGO)
+  const interTopics = LEVEL_SUBJECTS.INTERMEDIATE.flatMap(topicsOf)
+  const degreeTopics = LEVEL_SUBJECTS.DEGREE.flatMap(topicsOf)
+  const isSunday = dayOfWeek(today) === 0
+  return [
+    {
+      id: 'ses-today',
+      code: isSunday ? 'WEEKLY_GRAND' : 'DAILY_LIVE',
+      title: isSunday ? 'Weekly Grand · today' : 'Daily Live · today',
+      level: null,
+      date: today,
+      status: 'LIVE',
+      topics: [...interTopics, ...degreeTopics],
+    },
+    {
+      id: 'ses-weekly-next',
+      code: 'WEEKLY_GRAND',
+      title: 'Weekly Grand · this Sunday',
+      level: null,
+      date: nextSunday,
+      status: 'SCHEDULED',
+      topics: ['Integration', 'Probability', 'Rotational Motion', 'Chemical Bonding', 'Genetics', 'Percentages', 'Syllogisms', 'Grammar'],
+    },
+    { id: 'ses-final-inter', code: 'FINAL_SCHOLARSHIP', title: 'Final Scholarship · Intermediate', level: 'INTERMEDIATE', date: nextFinal, status: 'SCHEDULED', topics: interTopics },
+    { id: 'ses-final-degree', code: 'FINAL_SCHOLARSHIP', title: 'Final Scholarship · Degree', level: 'DEGREE', date: nextFinal, status: 'DRAFT', topics: degreeTopics },
+    { id: 'ses-weekly-last', code: 'WEEKLY_GRAND', title: 'Weekly Grand · last Sunday', level: null, date: lastSunday, status: 'CLOSED', topics: [...interTopics, ...degreeTopics] },
+    { id: 'ses-final-last', code: 'FINAL_SCHOLARSHIP', title: 'Final Scholarship · last month', level: null, date: lastFinal, status: 'CLOSED', topics: [...interTopics, ...degreeTopics] },
+  ]
+}
+
+/** The PG course a PGMTK learner is preparing for (sample; the real value comes from registration). */
+export function pgCourseFor(student: Student): string | null {
+  const options = HIGHER_STUDIES[student.course] ?? []
+  if (student.standard !== 'PGMTK' || !options.length) return null
+  return options[hashId(`${student.id}-pg`) % options.length]
+}
 
 /* ---------- Formatting helpers ---------- */
 
