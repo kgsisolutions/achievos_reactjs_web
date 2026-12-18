@@ -1,18 +1,25 @@
-export default function ExamSchedule() {
+import { useState } from 'react'
+
+export default function ExamSchedule({ night = false }: { night?: boolean }) {
+  const [selected, setSelected] = useState<number | null>(null)
   const exams = [
     ['Mathematics Unit Test', 'Class 10-A', '20 Dec 2026', '09:00', 'Scheduled'],
     ['Physics Mid Term', 'Class 10-B', '21 Dec 2026', '11:00', 'Draft'],
     ['Science Assessment', 'Class 9-B', '22 Dec 2026', '10:00', 'Scheduled'],
   ]
   return (
-    <div style={{ background: '#fff', border: '1px solid #e1e5ec', borderRadius: 8, overflowX: 'auto' }}>
-      <table style={{ width: '100%', minWidth: 650, borderCollapse: 'collapse', color: '#20283a' }}>
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+        <button type="button" onClick={() => alert('Create examination form')} style={{ height: 38, border: 0, borderRadius: 7, background: '#3157d5', color: '#fff', padding: '0 15px', fontWeight: 700, cursor: 'pointer' }}>+ Create examination</button>
+      </div>
+      <div style={{ background: night ? '#172033' : '#fff', border: `1px solid ${night ? '#293650' : '#e1e5ec'}`, borderRadius: 8, overflowX: 'auto' }}>
+      <table style={{ width: '100%', minWidth: 650, borderCollapse: 'collapse', color: night ? '#edf2ff' : '#20283a' }}>
         <thead>
           <tr>{['Examination', 'Class', 'Date', 'Time', 'Status'].map((head) => <th key={head} style={{ textAlign: 'left', padding: '13px 16px', background: '#f7f8fb', borderBottom: '1px solid #e1e5ec', fontSize: 12, color: '#697386' }}>{head}</th>)}</tr>
         </thead>
         <tbody>
-          {exams.map((exam) => (
-            <tr key={exam[0]}>
+          {exams.map((exam, index) => (
+            <tr key={exam[0]} onMouseEnter={() => setSelected(index)} onMouseLeave={() => setSelected(null)} style={{ background: selected === index ? night ? '#25365d' : '#eef3ff' : 'transparent', cursor: 'pointer', boxShadow: selected === index ? 'inset 4px 0 #3157d5' : 'none' }}>
               {exam.map((value, index) => (
                 <td key={value} style={{ padding: '15px 16px', borderBottom: '1px solid #edf0f4', fontSize: index === 0 ? 14 : 13 }}>
                   {index === 4 ? <span style={{ background: value === 'Draft' ? '#fff3cd' : '#e8f1ff', color: value === 'Draft' ? '#8a6508' : '#3157d5', borderRadius: 999, padding: '5px 9px', fontSize: 12, fontWeight: 700 }}>{value}</span> : value}
@@ -22,6 +29,7 @@ export default function ExamSchedule() {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   )
 }
