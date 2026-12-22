@@ -14,6 +14,8 @@ import AddOrganisation from '../pages/super-admin/Organisations/AddOrganisation'
 import OrganisationDetails from '../pages/super-admin/Organisations/OrganisationDetails'
 import AddOrgStudent from '../pages/super-admin/Organisations/AddOrgStudent'
 import EducationOverview from '../pages/super-admin/Education/EducationOverview'
+import SuperAdminPortalPage from '../pages/super-admin/PortalPage'
+import SuperAdminProfile from '../pages/super-admin/Profile'
 import StudentDashboard from '../pages/student/Dashboard/Dashboard'
 import MyProfile from '../pages/student/Profile/MyProfile'
 import LiveSessionExam from '../pages/student/examinations/LiveSessionExam'
@@ -86,6 +88,19 @@ export default function AppRoutes() {
           <Route path="admins" element={<AdminList />} />
           <Route path="admins/new" element={<AddAdmin />} />
           <Route path="education" element={<EducationOverview />} />
+          <Route path="users" element={<SuperAdminPortalPage module="users" />} />
+          <Route path="roles" element={<SuperAdminPortalPage module="roles" />} />
+          <Route path="permissions" element={<SuperAdminPortalPage module="permissions" />} />
+          <Route path="enrollments" element={<SuperAdminPortalPage module="enrollments" />} />
+          <Route path="examinations" element={<SuperAdminPortalPage module="examinations" />} />
+          <Route path="payments" element={<SuperAdminPortalPage module="payments" />} />
+          <Route path="programs" element={<SuperAdminPortalPage module="programs" />} />
+          <Route path="reports" element={<SuperAdminPortalPage module="reports" />} />
+          <Route path="results" element={<SuperAdminPortalPage module="results" />} />
+          <Route path="scholarships" element={<SuperAdminPortalPage module="scholarships" />} />
+          <Route path="settings" element={<SuperAdminPortalPage module="settings" />} />
+          <Route path="notifications" element={<SuperAdminPortalPage module="notifications" />} />
+          <Route path="profile" element={<SuperAdminProfile />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute allowedRoles={['admin']} />}>

@@ -505,6 +505,35 @@
   font-size: 12px;
 }
 
+.ui-shell--super-admin .ui-topbar__signout {
+  height: 36px;
+  margin-left: 2px;
+  padding: 0 13px;
+  border: 1px solid #efc2c7;
+  border-radius: 7px;
+  background: #fff;
+  color: #c22f3b;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ui-shell--super-admin .ui-topbar__signout:hover,
+.ui-shell--super-admin .ui-topbar__signout:focus-visible {
+  border-color: #e5484d;
+  background: #fff1f2;
+  color: #b42318;
+  box-shadow: 0 5px 14px rgba(240,68,56,.16);
+  outline: none;
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-topbar__signout {
+  border-color: #754653;
+  background: #281d31;
+  color: #ff8795;
+}
+
 .ui-content {
   width: 100%;
   max-width: 1360px;
@@ -1814,6 +1843,36 @@
   font-size: 12.5px;
 }
 
+.ui-shell--super-admin .ui-edu-programs > .ui-card,
+.ui-shell--super-admin .ui-edu-subjects > *,
+.ui-shell--super-admin .ui-edu-list li,
+.ui-shell--super-admin .ui-edu-bands__col,
+.ui-shell--super-admin .ui-edu-person,
+.ui-shell--super-admin .ui-table tr {
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, color .16s ease, transform .16s ease;
+}
+
+.ui-shell--super-admin .ui-edu-programs > .ui-card:hover,
+.ui-shell--super-admin .ui-edu-subjects > *:hover,
+.ui-shell--super-admin .ui-edu-list li:hover,
+.ui-shell--super-admin .ui-edu-bands__col:hover,
+.ui-shell--super-admin .ui-edu-person:hover,
+.ui-shell--super-admin .ui-table tr:hover {
+  background: rgba(49,87,213,.16);
+  box-shadow: inset 3px 0 0 #3157d5, 0 8px 18px rgba(49,87,213,.12);
+  color: #edf3ff;
+}
+
+.ui-shell--super-admin .ui-edu-list li:hover *,
+.ui-shell--super-admin .ui-edu-subjects > *:hover *,
+.ui-shell--super-admin .ui-edu-bands__col:hover *,
+.ui-shell--super-admin .ui-edu-person:hover *,
+.ui-shell--super-admin .ui-table tr:hover td,
+.ui-shell--super-admin .ui-table tr:hover td * {
+  color: #edf3ff !important;
+}
+
 .ui-edu-warning {
   display: flex;
   align-items: center;
@@ -1951,34 +2010,34 @@
 
 .ui-shell.ui-shell--dark {
   color-scheme: dark;
-  --primary: #4a78ff;
-  --primary-hover: #6990ff;
-  --primary-soft: rgba(74, 120, 255, 0.16);
-  --primary-ring: rgba(74, 120, 255, 0.35);
-  --ink: #f2f5ff;
-  --text: #c5cfe6;
-  --muted: #8d9abb;
-  --subtle: #66749a;
-  --border: #1f2b4f;
-  --border-strong: #2c3b66;
-  --bg: #0a1024;
-  --surface: #101935;
-  --surface-2: #15203f;
+  --primary: #2e5aac;
+  --primary-hover: #2e5aac;
+  --primary-soft: rgba(46, 90, 172, 0.24);
+  --primary-ring: rgba(46, 90, 172, 0.42);
+  --ink: #e6edf7;
+  --text: #a7b7d1;
+  --muted: #a7b7d1;
+  --subtle: #7f94b8;
+  --border: #1e3a72;
+  --border-strong: #2e5aac;
+  --bg: #0b1f44;
+  --surface: #102a5c;
+  --surface-2: #1e3a72;
   --danger: #f97066;
 
   background:
-    radial-gradient(1200px 500px at 85% -10%, rgba(49, 87, 213, 0.22), transparent 60%),
+    radial-gradient(1200px 500px at 85% -10%, rgba(46, 90, 172, 0.22), transparent 60%),
     var(--bg);
 }
 
 /* Sidebar */
-.ui-shell--dark .ui-sidebar { background: #0c1430; }
-.ui-shell--dark .ui-brand__mark { box-shadow: 0 8px 20px rgba(74, 120, 255, 0.4); }
+.ui-shell--dark .ui-sidebar { background: #0b1f44; }
+.ui-shell--dark .ui-brand__mark { box-shadow: 0 8px 20px rgba(46, 90, 172, 0.4); }
 .ui-shell--dark .ui-nav__link:hover { background: rgba(255, 255, 255, 0.05); }
 .ui-shell--dark .ui-nav__link.active {
   color: #fff;
   background: var(--primary);
-  box-shadow: 0 8px 20px rgba(74, 120, 255, 0.35);
+  box-shadow: 0 8px 20px rgba(46, 90, 172, 0.35);
 }
 .ui-shell--dark .ui-nav__link.active::before { display: none; }
 .ui-shell--dark .ui-nav__link.is-soon,
@@ -1986,13 +2045,13 @@
 .ui-shell--dark .ui-nav__tag { color: #7f8db3; background: rgba(255, 255, 255, 0.06); }
 
 /* Top bar */
-.ui-shell--dark .ui-topbar { background: rgba(10, 16, 36, 0.82); }
+.ui-shell--dark .ui-topbar { background: rgba(11, 31, 68, 0.92); }
 .ui-shell--dark .ui-bell::after { border-color: var(--bg); }
 
 /* Cards and stats */
 .ui-shell--dark .ui-card,
 .ui-shell--dark .ui-stat {
-  background: linear-gradient(180deg, #121c3b 0%, #0f1832 100%);
+  background: linear-gradient(180deg, #102a5c 0%, #102a5c 100%);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 30px rgba(0, 0, 0, 0.25);
 }
 .ui-shell--dark .ui-stat__trend.is-good { color: #47cd89; }
@@ -2056,3 +2115,1149 @@
 .ui-theme-toggle svg { transition: transform 0.3s ease; }
 .ui-theme-toggle:hover svg { transform: rotate(-15deg); }
 .ui-shell--dark .ui-theme-toggle { color: #fdb022; }
+
+/* ---------- Super Admin portal modules ---------- */
+.super-portal-page { display: grid; gap: 20px; max-width: 1500px; }
+.super-portal-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.super-portal-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, .7fr); gap: 16px; }
+.super-portal-bars { display: grid; gap: 18px; }
+.super-portal-bar__label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: 13px; }
+.super-portal-bar__label strong { color: var(--ink); }
+.super-portal-bar__track { height: 8px; overflow: hidden; border-radius: 999px; background: var(--surface-2); }
+.super-portal-bar__track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #3157d5, #6f8cff); }
+.super-portal-health { display: grid; gap: 12px; }
+.super-portal-health div { display: grid; grid-template-columns: 10px 1fr; column-gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.super-portal-health div:last-child { border-bottom: 0; }
+.super-portal-health div > span { grid-row: 1 / 3; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: #12b76a; box-shadow: 0 0 0 4px rgba(18,183,106,.12); }
+.super-portal-health strong { color: var(--ink); font-size: 13.5px; }
+.super-portal-health small { color: var(--muted); margin-top: 3px; font-size: 12px; }
+
+.ui-shell--super-admin .super-portal-health div {
+  margin: 0 -8px;
+  padding: 10px 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, color .16s ease;
+  outline: none;
+}
+
+.ui-shell--super-admin .super-portal-health div:hover,
+.ui-shell--super-admin .super-portal-health div:focus-visible {
+  border-color: #3157d5;
+  background: rgba(49,87,213,.18);
+  box-shadow: 0 0 0 2px rgba(49,87,213,.18);
+}
+
+.ui-shell--super-admin .super-portal-health div:hover strong,
+.ui-shell--super-admin .super-portal-health div:hover small,
+.ui-shell--super-admin .super-portal-health div:focus-visible strong,
+.ui-shell--super-admin .super-portal-health div:focus-visible small {
+  color: #edf3ff !important;
+}
+.super-portal-search { display: flex; align-items: center; gap: 7px; height: 36px; min-width: 210px; padding: 0 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--muted); }
+.super-portal-search input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); }
+
+.super-portal-notice {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 200;
+  padding: 12px 16px;
+  border: 1px solid #12b76a;
+  border-radius: 10px;
+  background: #ecfdf3;
+  color: #067647;
+  box-shadow: 0 16px 40px rgba(16,24,40,.18);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.super-portal-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3,10,24,.58);
+  backdrop-filter: blur(5px);
+}
+
+.super-portal-modal {
+  width: min(620px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 24px 70px rgba(0,0,0,.32);
+}
+
+.super-portal-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.super-portal-modal__head div { display: grid; gap: 4px; }
+.super-portal-modal__head strong { color: var(--ink); font-size: 18px; }
+.super-portal-modal__head span { color: var(--muted); font-size: 12.5px; }
+.super-portal-modal__head button { border: 0; background: transparent; color: var(--muted); font-size: 24px; cursor: pointer; }
+
+.super-portal-modal__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 20px;
+}
+
+.super-portal-modal__fields label { display: grid; gap: 7px; color: var(--ink); font-size: 12.5px; font-weight: 700; }
+.super-portal-modal__fields input { height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.super-portal-modal__fields input:focus { border-color: var(--primary); outline: 3px solid var(--primary-ring); }
+.super-portal-modal__actions { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 20px; border-top: 1px solid var(--border); }
+
+.super-portal-row-actions {
+  display: inline-flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.super-portal-row-actions button {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.super-portal-row-actions button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.super-portal-row-actions button.is-danger {
+  color: #d92d20;
+}
+
+@media (max-width: 640px) {
+  .super-portal-modal__fields { grid-template-columns: 1fr; }
+}
+
+.ui-shell--dark .super-portal-search { background: #0d1530; }
+.ui-shell--dark .super-portal-bar__track { background: rgba(255,255,255,.08); }
+
+/* Super Admin premium typography and visual hierarchy.
+   Scoped so other role portals keep their existing presentation. */
+.ui-shell--super-admin {
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.ui-shell--super-admin .ui-brand__name {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.ui-shell--super-admin .ui-brand__role {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.ui-shell--super-admin .ui-nav__heading {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.ui-shell--super-admin .ui-nav__link {
+  min-height: 42px;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+
+.ui-shell--super-admin .ui-topbar {
+  height: 72px;
+}
+
+.ui-shell--super-admin .ui-crumbs {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.ui-shell--super-admin .ui-topbar__user strong {
+  font-size: 13.5px;
+  font-weight: 750;
+}
+
+.ui-profile-menu-wrap {
+  position: relative;
+}
+
+.ui-notifications-wrap {
+  position: relative;
+}
+
+.ui-notifications-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: -8px;
+  width: 340px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 18px 46px rgba(15,23,42,.18);
+  z-index: 100;
+}
+
+.ui-notifications-menu__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 10px;
+  color: var(--ink);
+}
+
+.ui-notifications-menu__head strong { font-size: 14px; }
+.ui-notifications-menu__head button { border: 0; background: transparent; color: var(--primary); font-size: 12px; font-weight: 700; cursor: pointer; }
+
+.ui-notifications-menu > button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 9px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ui-notifications-menu > button:hover { background: var(--primary-soft); }
+.ui-notifications-menu > button strong { display: block; font-size: 12.5px; }
+.ui-notifications-menu > button small { display: block; margin-top: 3px; color: var(--muted); font-size: 11.5px; }
+.ui-notifications-menu__dot { width: 8px; height: 8px; margin-top: 4px; border-radius: 50%; }
+.ui-notifications-menu__dot.is-blue { background: #3157d5; }
+.ui-notifications-menu__dot.is-amber { background: #f79009; }
+.ui-notifications-menu__dot.is-green { background: #12b76a; }
+
+@media (max-width: 640px) {
+  .ui-notifications-menu { position: fixed; top: 64px; left: 12px; right: 12px; width: auto; }
+}
+
+.ui-profile-menu-trigger {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ui-profile-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 230px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 18px 46px rgba(15,23,42,.18);
+  z-index: 100;
+}
+
+.ui-profile-menu button {
+  width: 100%;
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ui-profile-menu button:hover {
+  background: var(--primary-soft);
+}
+
+.ui-profile-menu button strong {
+  font-size: 13px;
+}
+
+.ui-profile-menu button span {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.super-profile-page { display: grid; gap: 20px; }
+.super-profile-grid { display: grid; grid-template-columns: minmax(220px,.7fr) minmax(320px,1.3fr); gap: 16px; }
+.super-profile-summary { display: flex; align-items: center; gap: 16px; min-height: 110px; }
+.super-profile-summary div { display: grid; gap: 3px; }
+.super-profile-summary strong { color: var(--ink); font-size: 16px; }
+.super-profile-summary span, .super-profile-summary small { color: var(--muted); font-size: 12.5px; }
+.super-profile-form { display: grid; gap: 16px; }
+.super-profile-form label { display: grid; gap: 7px; color: var(--ink); font-size: 12.5px; font-weight: 700; }
+.super-profile-form input { height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.super-profile-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.super-profile-actions span { color: #067647; font-size: 12.5px; }
+
+@media (max-width: 760px) {
+  .super-profile-grid { grid-template-columns: 1fr; }
+}
+
+.ui-shell--super-admin .ui-topbar__user span span {
+  font-size: 11.5px;
+}
+
+.ui-shell--super-admin .ui-content {
+  padding: 32px;
+}
+
+.ui-shell--super-admin .ui-page-header {
+  margin-bottom: 28px;
+}
+
+.ui-shell--super-admin .ui-page-header h1,
+.ui-shell--super-admin .super-portal-page h1 {
+  font-size: 27px;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.ui-shell--super-admin .ui-page-header__desc,
+.ui-shell--super-admin .super-portal-page .ui-page-header__desc {
+  max-width: 760px;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 500;
+}
+
+.ui-shell--super-admin .ui-eyebrow {
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+}
+
+.ui-shell--super-admin .ui-card {
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(16,24,40,.03), 0 8px 24px rgba(16,24,40,.025);
+}
+
+.ui-shell--super-admin .ui-card__head {
+  padding: 20px 22px 0;
+}
+
+.ui-shell--super-admin .ui-card__title {
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.018em;
+}
+
+.ui-shell--super-admin .ui-card__subtitle {
+  font-size: 13.5px;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+.ui-shell--super-admin .ui-card__body {
+  padding: 18px 22px 22px;
+}
+
+.ui-shell--super-admin .ui-stat {
+  padding: 20px 22px;
+  border-radius: 14px;
+}
+
+.ui-shell--super-admin .ui-stat__label {
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+
+.ui-shell--super-admin .ui-stat__value {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.ui-shell--super-admin .ui-stat__trend,
+.ui-shell--super-admin .ui-stat__hint {
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.ui-shell--super-admin .ui-btn {
+  height: 42px;
+  font-size: 14px;
+  font-weight: 750;
+  border-radius: 10px;
+}
+
+.ui-shell--super-admin .ui-table th {
+  padding: 13px 16px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.ui-shell--super-admin .ui-table td {
+  padding: 15px 16px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  font-weight: 550;
+}
+
+.ui-shell--super-admin .ui-table td strong {
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.ui-shell--super-admin .ui-badge {
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.ui-shell--super-admin .super-portal-page { gap: 22px; }
+.ui-shell--super-admin .super-portal-stats { gap: 16px; }
+.ui-shell--super-admin .super-portal-grid { gap: 18px; }
+.ui-shell--super-admin .super-portal-bar__label { font-size: 13.5px; font-weight: 650; }
+.ui-shell--super-admin .super-portal-health strong { font-size: 14px; font-weight: 750; }
+.ui-shell--super-admin .super-portal-health small { font-size: 12.5px; }
+
+@media (max-width: 1100px) {
+  .super-portal-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .super-portal-grid { grid-template-columns: 1fr; }
+  .ui-shell--super-admin .ui-content { padding: 26px 20px; }
+  .ui-shell--super-admin .ui-page-header h1,
+  .ui-shell--super-admin .super-portal-page h1 { font-size: 26px; }
+}
+
+@media (max-width: 640px) {
+  .super-portal-stats { grid-template-columns: 1fr; }
+  .super-portal-search { min-width: 0; width: 100%; }
+  .ui-shell--super-admin .ui-content { padding: 22px 16px; }
+  .ui-shell--super-admin .ui-page-header h1,
+  .ui-shell--super-admin .super-portal-page h1 { font-size: 24px; }
+}
+
+/* Super Admin universal interaction feedback.
+   Applied to shared shell and module surfaces used across all 16 pages. */
+.ui-shell--super-admin :is(a, button, input, select, textarea, [role='button'], [tabindex='0']) {
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+
+.ui-shell--super-admin :is(button, [role='button'], [tabindex='0']) {
+  cursor: pointer;
+}
+
+.ui-shell--super-admin .ui-nav__link {
+  transition: color .16s ease, background-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+
+.ui-shell--super-admin .ui-nav__link:hover,
+.ui-shell--super-admin .ui-nav__link:focus-visible {
+  color: #fff;
+  background: rgba(49,87,213,.28);
+  box-shadow: inset 3px 0 0 #7aa2ff;
+  transform: translateX(1px);
+}
+
+.ui-shell--super-admin .ui-nav__link.active {
+  box-shadow: 0 7px 18px rgba(49,91,213,.22);
+}
+
+.ui-shell--super-admin :is(.ui-card, .ui-stat) {
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.ui-shell--super-admin :is(.ui-card, .ui-stat):hover {
+  border-color: #3157d5;
+  box-shadow:
+    0 0 0 1px rgba(49,87,213,.22),
+    0 10px 28px rgba(49,87,213,.16);
+  transform: translateY(-1px);
+}
+
+.ui-shell--super-admin .ui-stat:hover {
+  background: var(--surface);
+  box-shadow:
+    0 0 0 2px rgba(49,87,213,.78),
+    0 12px 30px rgba(49,87,213,.18);
+}
+
+.ui-shell--super-admin .ui-card:hover .ui-card__title {
+  color: var(--primary);
+}
+
+.ui-shell--super-admin .ui-btn:hover,
+.ui-shell--super-admin .ui-icon-btn:hover,
+.ui-shell--super-admin .ui-profile-menu-trigger:hover,
+.ui-shell--super-admin .ui-profile-menu button:hover,
+.ui-shell--super-admin .ui-notifications-menu button:hover {
+  filter: brightness(1.02);
+  box-shadow: 0 5px 16px rgba(49,87,213,.16);
+}
+
+.ui-shell--super-admin .ui-icon-btn:active,
+.ui-shell--super-admin .ui-btn:active,
+.ui-shell--super-admin .ui-profile-menu-trigger:active,
+.ui-shell--super-admin .ui-profile-menu button:active,
+.ui-shell--super-admin .ui-notifications-menu button:active {
+  transform: translateY(1px) scale(.985);
+}
+
+.ui-shell--super-admin .ui-table tr.is-clickable:hover,
+.ui-shell--super-admin .ui-table tr.is-clickable:focus-visible {
+  background: var(--primary-soft);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.ui-shell--super-admin .ui-table tr.ui-table-row-highlight {
+  cursor: pointer;
+  outline: none;
+  transition: background-color .16s ease, box-shadow .16s ease, color .16s ease;
+}
+
+.ui-shell--super-admin .ui-table tr.ui-table-row-highlight:hover,
+.ui-shell--super-admin .ui-table tr.ui-table-row-highlight:focus-visible {
+  background: rgba(49,87,213,.18);
+  box-shadow: inset 3px 0 0 #3157d5;
+}
+
+.ui-shell--super-admin .ui-table tr.ui-table-row-highlight:hover td,
+.ui-shell--super-admin .ui-table tr.ui-table-row-highlight:focus-visible td,
+.ui-shell--super-admin .ui-table tr.ui-table-row-highlight:hover td *,
+.ui-shell--super-admin .ui-table tr.ui-table-row-highlight:focus-visible td * {
+  color: #edf3ff !important;
+}
+
+.ui-shell--super-admin .ui-table tr.ui-table-row-highlight:hover .ui-stat__icon,
+.ui-shell--super-admin .ui-table tr.ui-table-row-highlight:focus-visible .ui-stat__icon {
+  background: rgba(49,87,213,.38) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16);
+}
+
+.ui-shell--super-admin .ui-table tr.is-clickable {
+  transition: background-color .16s ease, box-shadow .16s ease;
+  cursor: pointer;
+}
+
+.ui-shell--super-admin :is(.ui-search, .super-portal-search):hover,
+.ui-shell--super-admin :is(.ui-search, .super-portal-search):focus-within,
+.ui-shell--super-admin :is(.ui-input, .ui-select, .ui-textarea):focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-ring);
+}
+
+.ui-shell--super-admin :is(.ui-link, .ui-crumbs a):hover,
+.ui-shell--super-admin :is(.ui-link, .ui-crumbs a):focus-visible {
+  color: var(--primary-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ui-shell--super-admin :is(.ui-profile-menu, .ui-notifications-menu) button {
+  transition: background-color .16s ease, color .16s ease, transform .16s ease;
+}
+
+.ui-shell--super-admin :is(.ui-profile-menu, .ui-notifications-menu) button:hover,
+.ui-shell--super-admin :is(.ui-profile-menu, .ui-notifications-menu) button:focus-visible {
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+}
+
+.ui-shell--super-admin .super-admin-people-row {
+  margin: 0 -8px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, color .16s ease;
+}
+
+.ui-shell--super-admin .super-admin-people-row:hover,
+.ui-shell--super-admin .super-admin-people-row:focus-visible {
+  border-color: #3157d5;
+  background: rgba(49,87,213,.16);
+  box-shadow: 0 0 0 2px rgba(49,87,213,.18), 0 8px 18px rgba(49,87,213,.12);
+  outline: none;
+}
+
+.ui-shell--super-admin .super-admin-people-row:hover *,
+.ui-shell--super-admin .super-admin-people-row:focus-visible * {
+  color: #dbe6ff !important;
+}
+
+.ui-shell--super-admin .super-admin-people-row:hover .ui-stat__icon,
+.ui-shell--super-admin .super-admin-people-row:focus-visible .ui-stat__icon {
+  background: rgba(49,87,213,.38) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16);
+}
+
+.ui-shell--super-admin .super-admin-highlight-row {
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, color .16s ease, transform .16s ease;
+}
+
+.ui-shell--super-admin .super-admin-highlight-row:hover,
+.ui-shell--super-admin .super-admin-highlight-row:focus-visible {
+  border-color: #3157d5;
+  background: rgba(49,87,213,.16) !important;
+  box-shadow: 0 0 0 2px rgba(49,87,213,.18), 0 8px 18px rgba(49,87,213,.12);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.ui-shell--super-admin .super-admin-highlight-row:hover *,
+.ui-shell--super-admin .super-admin-highlight-row:focus-visible * {
+  color: #dbe6ff !important;
+}
+
+.ui-shell--super-admin .super-admin-highlight-row:hover .ui-stat__icon,
+.ui-shell--super-admin .super-admin-highlight-row:focus-visible .ui-stat__icon {
+  background: rgba(49,87,213,.38) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16);
+}
+
+.ui-shell--super-admin .super-admin-scholarship-table-row {
+  outline: none;
+}
+
+.ui-shell--super-admin .super-admin-scholarship-table-row:hover,
+.ui-shell--super-admin .super-admin-scholarship-table-row:focus-visible {
+  background: rgba(49,87,213,.18);
+  box-shadow: inset 3px 0 0 #3157d5;
+}
+
+.ui-shell--super-admin .super-admin-scholarship-table-row:hover td,
+.ui-shell--super-admin .super-admin-scholarship-table-row:focus-visible td,
+.ui-shell--super-admin .super-admin-scholarship-table-row:hover td *,
+.ui-shell--super-admin .super-admin-scholarship-table-row:focus-visible td * {
+  color: #edf3ff !important;
+}
+
+.ui-shell--super-admin .super-admin-scholarship-row:hover,
+.ui-shell--super-admin .super-admin-scholarship-row:focus-visible {
+  background: rgba(49,87,213,.18) !important;
+}
+
+.ui-shell--super-admin :is(.super-profile-form input, .super-portal-search input):hover,
+.ui-shell--super-admin :is(.super-profile-form input, .super-portal-search input):focus {
+  border-color: var(--primary);
+}
+
+/* Original institutional-university presentation inspired by the dense,
+   executive style of leading university portals. */
+.ui-shell--super-admin:not(.ui-shell--dark) {
+  --primary: #002147;
+  --primary-hover: #00162f;
+  --primary-soft: #edf2ff;
+  --ink: #172033;
+  --text: #42526d;
+  --muted: #68758b;
+  --subtle: #8792a7;
+  --border: #dde3ed;
+  --border-strong: #cad3e2;
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --surface-2: #f5f7fb;
+  background: #f3f5f8;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-sidebar {
+  background: #002147;
+  border-right: 0;
+  box-shadow: 8px 0 24px rgba(15, 23, 42, 0.08);
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-brand {
+  min-height: 78px;
+  color: #fff;
+  border-bottom: 1px solid rgba(255,255,255,.09);
+}
+
+.ui-shell--super-admin .ui-brand {
+  gap: 7px;
+  padding-left: 16px;
+  padding-right: 12px;
+  overflow: hidden;
+}
+
+.ui-shell--super-admin .ui-brand__sim {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ui-shell--super-admin .ui-brand__sim-mark {
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
+  border: 0;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ui-shell--super-admin .ui-brand__sim-text strong {
+  display: block;
+  color: #fff;
+  font-family: Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: .3px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ui-shell--super-admin .ui-brand__sim-text small {
+  display: block;
+  margin-top: 3px;
+  color: #abb5ca;
+  font-size: 7.5px;
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+}
+
+.ui-shell--super-admin .ui-brand__sim-icon {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  object-fit: contain;
+  animation: super-admin-logo-spin 9s linear infinite;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.24));
+}
+
+.ui-shell--super-admin .ui-brand__sim-wordmark {
+  width: 112px;
+  max-height: 58px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.ui-shell--super-admin .ui-brand__mark,
+.ui-shell--super-admin .ui-brand__name,
+.ui-shell--super-admin .ui-brand__role {
+  display: none;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-brand__mark {
+  border: 1px solid rgba(255,255,255,.28);
+  background: #fff;
+  color: #002147;
+  box-shadow: none;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-brand__role,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-nav__heading,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-sidebar__foot {
+  color: #9eabc2;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-nav__link {
+  color: #abb8ce;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-nav__link:hover {
+  color: #fff;
+  background: rgba(255,255,255,.075);
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-nav__link.active {
+  color: #fff;
+  background: #002147;
+  box-shadow: 0 7px 18px rgba(0,33,71,.32), inset 0 0 0 1px rgba(255,255,255,.12);
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-nav__link.active::before {
+  display: none;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-user {
+  color: #fff;
+  background: rgba(255,255,255,.075);
+  border-top-color: rgba(255,255,255,.09);
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-user__text strong,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-user__text span {
+  color: #fff;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-user .ui-icon-btn {
+  color: #dbe5f5;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.12);
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-user .ui-icon-btn svg {
+  color: #ffffff;
+  stroke: #ffffff;
+  opacity: 1;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-user .ui-icon-btn:hover {
+  color: #fff;
+  background: rgba(255,255,255,.16);
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-topbar {
+  height: 78px;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 1px 0 rgba(31,41,55,.04);
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-content {
+  max-width: 1510px;
+  padding: 30px 34px 44px;
+  background: #f3f5f8;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-page-header {
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e1e6ef;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-page-header h1,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-portal-page h1 {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 24px;
+  line-height: 1.18;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-page-header__desc,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-portal-page .ui-page-header__desc {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-eyebrow {
+  color: #002147;
+  font-family: Inter, ui-sans-serif, sans-serif;
+  font-size: 10.5px;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-card,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-stat {
+  border-color: #dde3ec;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgba(31,42,68,.045);
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-card__title {
+  font-size: 14.5px;
+  line-height: 1.25;
+  font-weight: 800;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-card__subtitle {
+  font-size: 12px;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-stat {
+  min-height: 132px;
+  padding: 17px 18px;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-stat__label {
+  font-size: 12px;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-stat__value {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table th {
+  background: #f8f9fc;
+  color: #68758b;
+  font-size: 10.5px;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table td {
+  font-size: 12.5px;
+  padding-top: 13px;
+  padding-bottom: 13px;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-btn {
+  height: 39px;
+  font-size: 12.5px;
+  border-radius: 8px;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .super-portal-page {
+  gap: 18px;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .super-portal-stats {
+  gap: 13px;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .super-portal-grid {
+  gap: 13px;
+}
+
+@media (max-width: 1100px) {
+  .ui-shell--super-admin:not(.ui-shell--dark) .ui-content { padding: 24px 20px 36px; }
+  .ui-shell--super-admin:not(.ui-shell--dark) .ui-page-header h1,
+  .ui-shell--super-admin:not(.ui-shell--dark) .super-portal-page h1 { font-size: 23px; }
+}
+
+/* Super Admin light-mode interaction parity (all modules/pages). */
+.ui-shell--super-admin:not(.ui-shell--dark) :is(.ui-card, .ui-stat):hover,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-stat:hover {
+  border-color: #3157d5;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(49,87,213,.72), 0 12px 28px rgba(49,87,213,.16);
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-people-row:hover,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-people-row:focus-visible,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-highlight-row:hover,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-highlight-row:focus-visible,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-portal-health div:hover,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-portal-health div:focus-visible,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr.ui-table-row-highlight:hover,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr.ui-table-row-highlight:focus-visible,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-scholarship-table-row:hover,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-scholarship-table-row:focus-visible {
+  border-color: #3157d5;
+  background: #edf3ff !important;
+  box-shadow: 0 0 0 2px rgba(49,87,213,.28), 0 8px 18px rgba(49,87,213,.13);
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-people-row:hover *,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-people-row:focus-visible *,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-highlight-row:hover *,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-highlight-row:focus-visible *,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-portal-health div:hover strong,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-portal-health div:hover small,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-portal-health div:focus-visible strong,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-portal-health div:focus-visible small,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr.ui-table-row-highlight:hover td,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr.ui-table-row-highlight:hover td *,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr.ui-table-row-highlight:focus-visible td,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr.ui-table-row-highlight:focus-visible td * {
+  color: #172033 !important;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr:hover,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr:focus-visible {
+  background: #edf3ff !important;
+  box-shadow: inset 3px 0 0 #3157d5;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr:hover td,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr:hover td *,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr:focus-visible td,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr:focus-visible td * {
+  color: #172033 !important;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr:hover .ui-muted,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr:hover .ui-person__text span,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr:focus-visible .ui-muted,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr:focus-visible .ui-person__text span {
+  color: #526176 !important;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-people-row:hover .ui-muted,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-highlight-row:hover .ui-muted,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-highlight-row:focus-visible .ui-muted {
+  color: #526176 !important;
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-people-row:hover .ui-stat__icon,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-people-row:focus-visible .ui-stat__icon,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-highlight-row:hover .ui-stat__icon,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-highlight-row:focus-visible .ui-stat__icon,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr.ui-table-row-highlight:hover .ui-stat__icon,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr.ui-table-row-highlight:focus-visible .ui-stat__icon {
+  background: #dce6ff !important;
+  color: #002147 !important;
+  box-shadow: inset 0 0 0 1px rgba(49,87,213,.18);
+}
+
+/* Oxford blue day-mode accents.
+   #002147 is the commonly specified Oxford University dark blue. */
+.ui-shell--super-admin:not(.ui-shell--dark) :is(.ui-card, .ui-stat):hover,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-stat:hover,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-people-row:hover,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-people-row:focus-visible,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-highlight-row:hover,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-admin-highlight-row:focus-visible,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-portal-health div:hover,
+.ui-shell--super-admin:not(.ui-shell--dark) .super-portal-health div:focus-visible,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr:hover,
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-table tr:focus-visible {
+  border-color: #002147;
+  box-shadow: 0 0 0 2px rgba(0,33,71,.42), 0 12px 28px rgba(0,33,71,.16);
+}
+
+.ui-shell--super-admin:not(.ui-shell--dark) .ui-nav__link.active {
+  background: #002147;
+  box-shadow: 0 7px 18px rgba(0,33,71,.32), inset 3px 0 0 #d6e3f2;
+}
+
+/* Super Admin Oxford night palette (provided reference). */
+.ui-shell--super-admin.ui-shell--dark {
+  --primary: #2e5aac;
+  --primary-hover: #3d6fc2;
+  --primary-soft: rgba(46,90,172,.24);
+  --bg: #0b1f44;
+  --surface: #102a5c;
+  --surface-2: #1e3a72;
+  --border: #1e3a72;
+  --border-strong: #2e5aac;
+  --ink: #e6edf7;
+  --text: #a7b7d1;
+  --muted: #a7b7d1;
+  --subtle: #7f94b8;
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-sidebar {
+  background: #0b1f44;
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-topbar {
+  background: rgba(11,31,68,.94);
+  border-bottom-color: #1e3a72;
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-card,
+.ui-shell--super-admin.ui-shell--dark .ui-stat {
+  background: #102a5c;
+  border-color: #1e3a72;
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-nav__link.active {
+  background: #2e5aac;
+  box-shadow: 0 8px 20px rgba(46,90,172,.35);
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-nav__link:hover {
+  background: #1e3a72;
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-theme-toggle,
+.ui-shell--super-admin.ui-shell--dark .ui-topbar__signout {
+  color: #d4af37;
+}
+
+/* Oxford night depth pass: avoid a flat, single-blue surface. */
+.ui-shell--super-admin.ui-shell--dark {
+  background:
+    radial-gradient(900px 420px at 78% -12%, rgba(46,90,172,.16), transparent 68%),
+    #071120;
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-sidebar {
+  background:
+    linear-gradient(180deg, #0b1f44 0%, #081938 100%);
+  border-right: 1px solid #173367;
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-topbar {
+  background: rgba(7,22,47,.96);
+  box-shadow: 0 1px 0 rgba(80,126,194,.22);
+  backdrop-filter: blur(14px);
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-card,
+.ui-shell--super-admin.ui-shell--dark .ui-stat {
+  background:
+    linear-gradient(145deg, rgba(22,49,96,.94), rgba(13,35,76,.98)),
+    #102a5c;
+  border: 1px solid #294879;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.045) inset,
+    0 14px 34px rgba(0,0,0,.32);
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-content {
+  background: #071120;
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-card__body {
+  background: rgba(7,17,32,.16);
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-card__head {
+  border-bottom: 1px solid rgba(77,120,185,.24);
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-nav__link {
+  color: #b7c9e7;
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-nav__link.active {
+  color: #fff;
+  background: #2e5aac;
+  border: 1px solid #4776c0;
+  box-shadow:
+    0 8px 22px rgba(46,90,172,.38),
+    inset 3px 0 0 #d4af37;
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-nav__link:hover {
+  color: #fff;
+  background: rgba(46,90,172,.48);
+  border-color: #4776c0;
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-table th {
+  background: #0d2450;
+  color: #c8d6eb;
+  border-bottom-color: #28508f;
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-table td {
+  border-bottom-color: rgba(77,120,185,.32);
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-btn--primary {
+  background: #2e5aac;
+  border-color: #4776c0;
+  box-shadow: 0 8px 20px rgba(46,90,172,.35);
+}
+
+.ui-shell--super-admin.ui-shell--dark .ui-btn--secondary {
+  background: #102a5c;
+  border-color: #28508f;
+  color: #e6edf7;
+}

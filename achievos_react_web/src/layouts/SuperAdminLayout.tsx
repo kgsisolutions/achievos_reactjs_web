@@ -13,7 +13,6 @@ import {
   IconDashboard,
   IconGraduation,
   IconLock,
-  IconLogout,
   IconMenu,
   IconMoon,
   IconSettings,
@@ -37,29 +36,94 @@ function readDarkMode(): boolean {
 
 type NavItem = { to?: string; label: string; icon: ReactNode; end?: boolean }
 
+function SimErpLogo() {
+  const [logoSequence, setLogoSequence] = useState(0)
+
+  return (
+    <div className="ui-brand__sim">
+      <button
+        type="button"
+        className="ui-brand__sim-mark"
+        aria-label="Activate SIM ERP logo"
+        title="Activate SIM ERP logo"
+        onClick={() => setLogoSequence((sequence) => sequence + 1)}
+      >
+        <svg key={logoSequence} width="50" height="50" viewBox="0 0 50 50" role="img" aria-label="SIM ERP orbital prism">
+          <defs>
+            <linearGradient id="sa-sim-orbit-gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#fff0ad" />
+              <stop offset=".48" stopColor="#d9ad57" />
+              <stop offset="1" stopColor="#805821" />
+            </linearGradient>
+            <radialGradient id="sa-sim-prism" cx=".32" cy=".25">
+              <stop offset="0" stopColor="#ffffff" stopOpacity=".95" />
+              <stop offset=".18" stopColor="#bfe8ff" stopOpacity=".9" />
+              <stop offset=".5" stopColor="#cfb6ff" stopOpacity=".88" />
+              <stop offset="1" stopColor="#f2b86f" stopOpacity=".95" />
+            </radialGradient>
+          </defs>
+          <polygon points="25,2 45.5,14 45.5,36 25,48 4.5,36 4.5,14" fill="url(#sa-sim-orbit-gold)" stroke="#fff1bd" strokeWidth=".8" />
+          <polygon points="25,5.5 42.5,15.5 42.5,34.5 25,44.5 7.5,34.5 7.5,15.5" fill="#17233f" stroke="#8e672c" strokeWidth=".8" />
+          <g fill="none" stroke="#e4c878" strokeWidth=".65" opacity=".9">
+            <ellipse cx="25" cy="25" rx="16.5" ry="6.5" transform="rotate(-20 25 25)">
+              <animateTransform attributeName="transform" type="rotate" from="-20 25 25" to="340 25 25" dur="2.8s" repeatCount="indefinite" />
+            </ellipse>
+            <ellipse cx="25" cy="25" rx="15.5" ry="7.2" transform="rotate(48 25 25)" stroke="#8fc9dd" opacity=".8">
+              <animateTransform attributeName="transform" type="rotate" from="48 25 25" to="408 25 25" dur="3.6s" repeatCount="indefinite" />
+            </ellipse>
+          </g>
+          <g>
+            <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="2.8s" repeatCount="indefinite" />
+            <circle cx="25" cy="8.7" r="2" fill="#fff2a9" stroke="#fff" strokeWidth=".5" />
+            <circle cx="41.5" cy="25" r="1.35" fill="#91d8ef" />
+          </g>
+          <g>
+            <animateTransform attributeName="transform" type="rotate" from="360 25 25" to="0 25 25" dur="3.6s" repeatCount="indefinite" />
+            <circle cx="25" cy="17.8" r="1.15" fill="#fff" />
+          </g>
+          <polygon points="25,16.5 34.2,21.7 34.2,32.3 25,37.5 15.8,32.3 15.8,21.7" fill="url(#sa-sim-prism)" stroke="#fff" strokeWidth=".55">
+            <animate attributeName="opacity" values=".82;1;.82" dur="1.8s" repeatCount="indefinite" />
+          </polygon>
+          <path d="M25 16.5 L25 37.5 M15.8 21.7 L34.2 32.3 M34.2 21.7 L15.8 32.3" fill="none" stroke="#ffffff" strokeOpacity=".55" strokeWidth=".45" />
+          <text x="25" y="29" textAnchor="middle" fill="#17233f" fontFamily="Georgia, serif" fontSize="8.5" fontWeight="800">SIM</text>
+        </svg>
+      </button>
+      <div className="ui-brand__sim-text">
+        <strong>SIM ERP</strong>
+        <small>SUPER ADMIN PORTAL</small>
+      </div>
+    </div>
+  )
+}
+
 const navGroups: { heading: string; items: NavItem[] }[] = [
   {
     heading: 'Overview',
     items: [{ to: '/super-admin', label: 'Dashboard', icon: <IconDashboard />, end: true }],
   },
   {
-    heading: 'Manage',
+    heading: 'Administration',
     items: [
       { to: '/super-admin/organisations', label: 'Organisations', icon: <IconBuilding /> },
       { to: '/super-admin/admins', label: 'Admins', icon: <IconUserShield /> },
-      { label: 'Users', icon: <IconUsers /> },
-      { label: 'Roles & permissions', icon: <IconLock /> },
+      { to: '/super-admin/users', label: 'Users', icon: <IconUsers /> },
+      { to: '/super-admin/roles', label: 'Roles', icon: <IconLock /> },
+      { to: '/super-admin/permissions', label: 'Permissions', icon: <IconLock /> },
     ],
   },
   {
-    heading: 'Academics & finance',
+    heading: 'Operations',
     items: [
       { to: '/super-admin/education', label: 'Education', icon: <IconGraduation /> },
-      { label: 'Examinations', icon: <IconClipboard /> },
-      { label: 'Payments', icon: <IconCard /> },
-      { label: 'Scholarships', icon: <IconAward /> },
-      { label: 'Reports', icon: <IconChart /> },
-      { label: 'Settings', icon: <IconSettings /> },
+      { to: '/super-admin/enrollments', label: 'Enrollments', icon: <IconUsers /> },
+      { to: '/super-admin/examinations', label: 'Examinations', icon: <IconClipboard /> },
+      { to: '/super-admin/payments', label: 'Payments', icon: <IconCard /> },
+      { to: '/super-admin/programs', label: 'Programs', icon: <IconGraduation /> },
+      { to: '/super-admin/reports', label: 'Reports', icon: <IconChart /> },
+      { to: '/super-admin/results', label: 'Results', icon: <IconAward /> },
+      { to: '/super-admin/scholarships', label: 'Scholarships', icon: <IconAward /> },
+      { to: '/super-admin/notifications', label: 'Notifications', icon: <IconBell /> },
+      { to: '/super-admin/settings', label: 'Settings', icon: <IconSettings /> },
     ],
   },
 ]
@@ -94,6 +158,8 @@ export default function SuperAdminLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [dark, setDark] = useState(readDarkMode)
   const crumbs = useCrumbs()
   const name = user?.name ?? 'Super Admin'
@@ -114,15 +180,11 @@ export default function SuperAdminLayout() {
   }
 
   return (
-    <div className={`ui-shell${dark ? ' ui-shell--dark' : ''}`}>
+    <div className={`ui-shell ui-shell--super-admin${dark ? ' ui-shell--dark' : ''}`}>
       <aside className={`ui-sidebar${menuOpen ? ' is-open' : ''}`} aria-label="Super Admin navigation">
-        <Link to="/super-admin" className="ui-brand" onClick={() => setMenuOpen(false)}>
-          <span className="ui-brand__mark">A</span>
-          <span>
-            <span className="ui-brand__name">Achievos</span>
-            <span className="ui-brand__role">Super Admin portal</span>
-          </span>
-        </Link>
+        <div className="ui-brand">
+          <SimErpLogo />
+        </div>
 
         <nav className="ui-nav">
           {navGroups.map((group) => (
@@ -153,9 +215,6 @@ export default function SuperAdminLayout() {
               <strong>{name}</strong>
               <span>{user?.email}</span>
             </span>
-            <button type="button" className="ui-icon-btn" onClick={handleLogout} aria-label="Log out" title="Log out">
-              <IconLogout size={18} />
-            </button>
           </div>
         </div>
       </aside>
@@ -194,17 +253,72 @@ export default function SuperAdminLayout() {
             >
               {dark ? <IconSun /> : <IconMoon />}
             </button>
-            <button type="button" className="ui-icon-btn ui-bell" aria-label="Notifications">
-              <IconBell />
-            </button>
+            <div className="ui-notifications-wrap">
+              <button
+                type="button"
+                className="ui-icon-btn ui-bell"
+                aria-label="Notifications"
+                aria-expanded={notificationsOpen}
+                onClick={() => setNotificationsOpen((open) => !open)}
+              >
+                <IconBell />
+              </button>
+              {notificationsOpen && (
+                <div className="ui-notifications-menu" role="menu">
+                  <div className="ui-notifications-menu__head">
+                    <strong>Notifications</strong>
+                    <button type="button" onClick={() => navigate('/super-admin/notifications')}>View all</button>
+                  </div>
+                  <button type="button" role="menuitem" onClick={() => { setNotificationsOpen(false); navigate('/super-admin/notifications') }}>
+                    <span className="ui-notifications-menu__dot is-blue" />
+                    <span><strong>Admission cycle opened</strong><small>18,420 recipients • 9:00 AM</small></span>
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => { setNotificationsOpen(false); navigate('/super-admin/notifications') }}>
+                    <span className="ui-notifications-menu__dot is-amber" />
+                    <span><strong>Exam schedule update</strong><small>Faculty audience • 8:30 AM</small></span>
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => { setNotificationsOpen(false); navigate('/super-admin/notifications') }}>
+                    <span className="ui-notifications-menu__dot is-green" />
+                    <span><strong>Payment reminder sent</strong><small>Students audience • Yesterday</small></span>
+                  </button>
+                </div>
+              )}
+            </div>
             <span className="ui-topbar__divider" />
-            <span className="ui-topbar__user">
-              <Avatar name={name} size={34} />
-              <span>
-                <strong>{name}</strong>
-                <span>Super Admin</span>
-              </span>
-            </span>
+            <div className="ui-profile-menu-wrap">
+              <button
+                type="button"
+                className="ui-topbar__user ui-profile-menu-trigger"
+                onClick={() => setProfileOpen((open) => !open)}
+                aria-expanded={profileOpen}
+                aria-haspopup="menu"
+              >
+                <Avatar name={name} size={34} />
+                <span>
+                  <strong>{name}</strong>
+                  <span>Super Admin</span>
+                </span>
+              </button>
+              {profileOpen && (
+                <div className="ui-profile-menu" role="menu">
+                  <button type="button" role="menuitem" onClick={() => { setProfileOpen(false); navigate('/super-admin/profile') }}>
+                    <strong>View profile</strong>
+                    <span>Manage account details</span>
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => { setProfileOpen(false); navigate('/super-admin/settings') }}>
+                    <strong>Account settings</strong>
+                    <span>Portal preferences</span>
+                  </button>
+                  <button type="button" role="menuitem" onClick={handleLogout}>
+                    <strong>Sign out</strong>
+                    <span>End this session</span>
+                  </button>
+                </div>
+              )}
+            </div>
+            <button type="button" className="ui-topbar__signout" onClick={handleLogout}>
+              Sign out
+            </button>
           </div>
         </header>
 

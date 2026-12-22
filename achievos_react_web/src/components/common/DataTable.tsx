@@ -48,7 +48,7 @@ export default function DataTable<T>({ columns, rows, rowKey, pageSize = 8, onRo
             {visible.map((row) => (
               <tr
                 key={rowKey(row)}
-                className={onRowClick ? 'is-clickable' : undefined}
+                className={onRowClick ? 'is-clickable ui-table-row-highlight' : 'ui-table-row-highlight'}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 onKeyDown={
                   onRowClick
@@ -57,7 +57,7 @@ export default function DataTable<T>({ columns, rows, rowKey, pageSize = 8, onRo
                       }
                     : undefined
                 }
-                tabIndex={onRowClick ? 0 : undefined}
+                tabIndex={onRowClick ? 0 : 0}
               >
                 {columns.map((c) => (
                   <td key={c.key} style={{ textAlign: c.align ?? 'left' }} className={c.secondary ? 'is-secondary' : undefined}>

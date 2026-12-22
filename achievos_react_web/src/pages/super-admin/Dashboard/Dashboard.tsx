@@ -281,7 +281,7 @@ export default function SuperAdminDashboard() {
           </div>
           <div style={{ display: 'grid', gap: 14 }}>
             {people.rows.map((r) => (
-              <div key={r.label} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div className="super-admin-people-row" key={r.label} tabIndex={0} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <span className={`ui-stat__icon tone-${r.tone}`} style={{ width: 36, height: 36 }}>{r.icon}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span className="ui-strong" style={{ display: 'block' }}>{r.label}</span>
@@ -302,7 +302,7 @@ export default function SuperAdminDashboard() {
             { label: 'Students awarded', value: scholarshipTotals.awarded, icon: <IconGraduation size={18} />, tone: 'green' as Tone },
             { label: 'Amount awarded', value: formatINRShort(scholarshipTotals.amount), icon: <IconRupee size={18} />, tone: 'amber' as Tone },
           ].map((s) => (
-            <div key={s.label} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--border)' }}>
+            <div className="super-admin-highlight-row super-admin-scholarship-row" key={s.label} tabIndex={0} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--border)' }}>
               <span className={`ui-stat__icon tone-${s.tone}`}>{s.icon}</span>
               <span>
                 <span className="ui-muted" style={{ display: 'block', fontSize: 12 }}>{s.label}</span>
@@ -325,7 +325,7 @@ export default function SuperAdminDashboard() {
             </thead>
             <tbody>
               {scholarships.map((s) => (
-                <tr key={s.id}>
+                <tr className="super-admin-highlight-row super-admin-scholarship-table-row" key={s.id} tabIndex={0}>
                   <td>
                     <span className="ui-person">
                       <span className="ui-stat__icon tone-blue" style={{ width: 34, height: 34 }}><IconAward size={17} /></span>
@@ -368,7 +368,7 @@ export default function SuperAdminDashboard() {
         <Card title="Needs attention">
           <div style={{ display: 'grid', gap: 12 }}>
             {attention.map((a) => (
-              <div key={a.title} style={{ display: 'flex', gap: 12, padding: 12, borderRadius: 12, border: '1px solid var(--border)', background: 'var(--surface-2)' }}>
+              <div className="super-admin-highlight-row" key={a.title} tabIndex={0} style={{ display: 'flex', gap: 12, padding: 12, borderRadius: 12, border: '1px solid var(--border)', background: 'var(--surface-2)' }}>
                 <span className={`ui-stat__icon tone-${a.tone}`} style={{ width: 36, height: 36 }}>{a.icon}</span>
                 <span>
                   <span className="ui-strong" style={{ display: 'block' }}>{a.title}</span>
