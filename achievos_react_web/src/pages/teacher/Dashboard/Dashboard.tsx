@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../app/providers/AuthProvider'
 import MyClasses from '../classes/MyClasses'
@@ -6,21 +6,31 @@ import ExamSchedule from '../examinations/ExamSchedule'
 import Notifications from '../notifications/Notifications'
 import StudentPerformance from '../Performance/StudentPerformance'
 import MyProfile from '../profile/MyProfile'
+import Attendance from '../attendance/Attendance'
+import StudentList from '../students/StudentList'
+import MySubjects from '../subjects/MySubjects'
+import QuestionList from '../question-bank/QuestionList'
+import Reports from '../reports/Reports'
 
-type Section = 'dashboard' | 'classes' | 'examinations' | 'notifications' | 'performance' | 'profile'
+type Section = 'dashboard' | 'classes' | 'students' | 'subjects' | 'question-bank' | 'examinations' | 'attendance' | 'reports' | 'notifications' | 'performance' | 'profile'
 
 const navItems: { id: Section; label: string; icon: string }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: '▦' },
-  { id: 'classes', label: 'Classes', icon: '▤' },
-  { id: 'examinations', label: 'Examinations', icon: '□' },
-  { id: 'notifications', label: 'Notifications', icon: '◇' },
+  { id: 'classes', label: 'Classes', icon: '▱' },
+  { id: 'students', label: 'Students', icon: '♙' },
+  { id: 'subjects', label: 'Subjects', icon: '◇' },
+  { id: 'question-bank', label: 'Question Bank', icon: '?' },
+  { id: 'examinations', label: 'Examinations', icon: '▣' },
+  { id: 'attendance', label: 'Attendance', icon: '✓' },
+  { id: 'reports', label: 'Reports', icon: '▥' },
+  { id: 'notifications', label: 'Notifications', icon: '♢' },
   { id: 'performance', label: 'Performance', icon: '⌁' },
   { id: 'profile', label: 'Profile', icon: '○' },
 ]
 
 const c = {
   navy: '#151d2f',
-  navy2: '#202a40',
+  navy2: '#14233b',
   blue: '#3157d5',
   ink: '#20283a',
   muted: '#697386',
@@ -85,7 +95,7 @@ function Logo() {
       </button>
       <div>
         <strong style={{ display: 'block', color: '#fff', fontFamily: 'Georgia, serif', fontSize: 18, fontWeight: 600, letterSpacing: '.3px' }}>SIM ERP</strong>
-        <small style={{ display: 'block', color: '#abb5ca', fontSize: 7.5, letterSpacing: 2, marginTop: 3 }}>ACADEMIC SYSTEM</small>
+        <small style={{ display: 'block', color: '#abb5ca', fontSize: 7.5, letterSpacing: 1.5, marginTop: 3 }}>TEACHER PORTAL</small>
       </div>
     </div>
   )
@@ -94,33 +104,149 @@ function Logo() {
 function Overview({ onNavigate, night }: { onNavigate: (section: Section) => void; night: boolean }) {
   const [activeMetric, setActiveMetric] = useState<string | null>(null)
   const [selectedCourse, setSelectedCourse] = useState<string | null>(null)
+  const [activeQuickAccess, setActiveQuickAccess] = useState<string | null>(null)
+  const [activeTask, setActiveTask] = useState<string | null>(null)
+  const [reportHighlighted, setReportHighlighted] = useState(false)
+  const [selectedTerm, setSelectedTerm] = useState(() => {
+    try {
+      return localStorage.getItem('sim-erp-teacher-term') || '2026–27'
+    } catch {
+      return '2026–27'
+    }
+  })
+  const [termMenuOpen, setTermMenuOpen] = useState(false)
+  const [quickActionsOpen, setQuickActionsOpen] = useState(false)
+  const [quickActionModal, setQuickActionModal] = useState<'class' | 'examination' | 'announcement' | null>(null)
+  const [actionName, setActionName] = useState('')
+  const [actionDetails, setActionDetails] = useState('')
+  const [actionDate, setActionDate] = useState('')
+  const [actionSaved, setActionSaved] = useState(false)
+  const controlsRef = useRef<HTMLDivElement>(null)
   const pageInk = night ? '#edf2ff' : c.ink
   const pageMuted = night ? '#9ba9c4' : c.muted
   const pageSurface = night ? '#172033' : c.surface
   const pageBorder = night ? '#293650' : c.border
+  const menuSurface = night ? '#202a40' : '#fff'
+  const menuBorder = night ? '#364663' : '#d9deea'
+
+  useEffect(() => {
+    const closeMenus = (event: MouseEvent) => {
+      if (!controlsRef.current?.contains(event.target as Node)) {
+        setTermMenuOpen(false)
+        setQuickActionsOpen(false)
+      }
+    }
+    const closeMenusWithEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setTermMenuOpen(false)
+        setQuickActionsOpen(false)
+        setQuickActionModal(null)
+      }
+    }
+    document.addEventListener('mousedown', closeMenus)
+    document.addEventListener('keydown', closeMenusWithEscape)
+    return () => {
+      document.removeEventListener('mousedown', closeMenus)
+      document.removeEventListener('keydown', closeMenusWithEscape)
+    }
+  }, [])
+
   const courses = [
     { title: 'Advanced Mathematics', code: 'MATH 401', group: 'Section A', color: '#315b93', accent: '#d9a84c', monogram: 'AM', students: 32, progress: 72 },
     { title: 'Applied Physics', code: 'PHY 302', group: 'Section B', color: '#765c88', accent: '#7bc3c5', monogram: 'AP', students: 30, progress: 64 },
     { title: 'Environmental Science', code: 'ENV 210', group: 'Section C', color: '#587c72', accent: '#cfb267', monogram: 'ES', students: 28, progress: 58 },
-    { title: 'Computer Science', code: 'CS 250', group: 'Section A', color: '#4d668e', accent: '#78a6df', monogram: 'CS', students: 29, progress: 69 },
+    { title: 'Computer Science', code: 'CS 250', group: 'Section A', color: '#4d668e', accent: '#78a6df', monogram: 'CS', students: 34, progress: 69 },
   ]
   const tasks = [
-    ['Grade calculus assessment', 'MATH 401 · 32 submissions', 'Today'],
-    ['Review laboratory reports', 'PHY 302 · 18 submissions', 'Tomorrow'],
-    ['Publish science rubric', 'ENV 210 · Draft', '20 Dec'],
-    ['Confirm examination roster', 'All assigned classes', '21 Dec'],
+    ['Grade calculus assessment', 'MATH 401 · 32 submissions', 'Today', 'examinations'],
+    ['Review laboratory reports', 'PHY 302 · 18 submissions', 'Tomorrow', 'notifications'],
+    ['Add questions to Question Bank', 'Multiple subjects', 'This week', 'question-bank'],
   ]
 
   return (
     <div style={{ maxWidth: 1460, margin: '0 auto' }}>
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 16, gap: 16 }}>
         <div>
-          <p style={{ margin: '0 0 5px', color: pageMuted, fontSize: 12, letterSpacing: 1.2, fontWeight: 700 }}>ACADEMIC WORKSPACE · 2026–27</p>
+          <p style={{ margin: '0 0 5px', color: pageMuted, fontSize: 12, letterSpacing: 1.2, fontWeight: 700 }}>ACADEMIC WORKSPACE · {selectedTerm}</p>
           <h1 style={{ margin: 0, color: pageInk, fontSize: 32, lineHeight: 1.1, fontWeight: 600 }}>Dashboard</h1>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" onClick={() => alert('Academic term selector: 2026–27')} style={{ height: 38, padding: '0 14px', border: `1px solid ${c.border}`, borderRadius: 8, background: c.surface, color: c.ink, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Current term ▾</button>
-          <button type="button" onClick={() => alert('Quick actions: create class, examination, or announcement')} style={{ height: 38, border: 0, borderRadius: 8, background: c.blue, color: '#fff', padding: '0 15px', fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>+ Quick action</button>
+        <div ref={controlsRef} style={{ display: 'flex', gap: 8, position: 'relative', zIndex: 20 }}>
+          <div style={{ position: 'relative' }}>
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={termMenuOpen}
+              onClick={() => {
+                setTermMenuOpen((open) => !open)
+                setQuickActionsOpen(false)
+              }}
+              style={{ height: 38, padding: '0 14px', border: `1px solid ${c.border}`, borderRadius: 8, background: c.surface, color: c.ink, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+            >
+              Current term ▾
+            </button>
+            {termMenuOpen && (
+              <div role="menu" aria-label="Academic terms" style={{ position: 'absolute', top: 44, right: 0, width: 180, padding: 6, border: `1px solid ${menuBorder}`, borderRadius: 8, background: menuSurface, boxShadow: '0 12px 30px rgba(20,29,47,.22)' }}>
+                {['2026–27', '2025–26', '2024–25'].map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setSelectedTerm(term)
+                      try {
+                        localStorage.setItem('sim-erp-teacher-term', term)
+                      } catch {}
+                      window.dispatchEvent(new Event('sim-erp-data-updated'))
+                      setTermMenuOpen(false)
+                    }}
+                    style={{ width: '100%', height: 36, border: 0, borderRadius: 6, background: term === selectedTerm ? (night ? '#314878' : '#edf3ff') : 'transparent', color: pageInk, textAlign: 'left', padding: '0 10px', fontSize: 12, fontWeight: term === selectedTerm ? 800 : 600, cursor: 'pointer' }}
+                  >
+                    {term === selectedTerm ? '✓ ' : ''}{term}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div style={{ position: 'relative' }}>
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={quickActionsOpen}
+              onClick={() => {
+                setQuickActionsOpen((open) => !open)
+                setTermMenuOpen(false)
+              }}
+              style={{ height: 38, border: 0, borderRadius: 8, background: c.blue, color: '#fff', padding: '0 15px', fontSize: 12, fontWeight: 800, cursor: 'pointer' }}
+            >
+              + Quick action
+            </button>
+            {quickActionsOpen && (
+              <div role="menu" aria-label="Quick actions" style={{ position: 'absolute', top: 44, right: 0, width: 210, padding: 6, border: `1px solid ${menuBorder}`, borderRadius: 8, background: menuSurface, boxShadow: '0 12px 30px rgba(20,29,47,.22)' }}>
+                {[
+                  ['Create class', 'class'],
+                  ['Add examination', 'examination'],
+                  ['Create announcement', 'announcement'],
+                ].map(([label, action]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setQuickActionsOpen(false)
+                      setActionName('')
+                      setActionDetails('')
+                      setActionDate('')
+                      setActionSaved(false)
+                      setQuickActionModal(action as 'class' | 'examination' | 'announcement')
+                    }}
+                    style={{ width: '100%', minHeight: 38, border: 0, borderRadius: 6, background: 'transparent', color: pageInk, textAlign: 'left', padding: '8px 10px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -138,10 +264,11 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
       </section>
 
       <section style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(140px, 1fr))', gap: 12, marginBottom: 20 }}>
-        {[['6', 'Active classes'], ['184', 'Students'], ['4', 'Assessments'], ['82%', 'Average progress']].map(([value, label], index) => (
+        {[['6', 'Active classes', 'classes'], ['184', 'Students', 'students'], ['4', 'Assessments', 'examinations'], ['82%', 'Average progress', 'performance']].map(([value, label, target], index) => (
           <button
             type="button"
             key={label}
+            onClick={() => onNavigate(target as Section)}
             onMouseEnter={() => setActiveMetric(label)}
             onMouseLeave={() => setActiveMetric(null)}
             onFocus={() => setActiveMetric(label)}
@@ -171,10 +298,11 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
             <h2 style={{ margin: 0, color: pageInk, fontSize: 23, fontWeight: 600 }}>Published Classes <span style={{ color: pageMuted, fontWeight: 500 }}>(4)</span></h2>
             <button type="button" onClick={() => onNavigate('classes')} style={{ border: 0, background: 'transparent', color: c.blue, fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>View all courses</button>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(210px, 1fr))', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(150px, 1fr))', gap: 16 }}>
             {courses.map((course) => (
               <article
                 key={course.code}
+                onClick={() => onNavigate('classes')}
                 onMouseEnter={() => setSelectedCourse(course.code)}
                 onMouseLeave={() => setSelectedCourse(null)}
                 style={{
@@ -189,14 +317,14 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
                 <div style={{ height: 104, background: `linear-gradient(135deg, ${course.color} 0%, #263856 100%)`, position: 'relative', padding: 13, overflow: 'hidden' }}>
                   <div style={{ position: 'absolute', width: 118, height: 118, borderRadius: '50%', border: `17px solid ${course.accent}22`, right: -42, top: -52 }} />
                   <span style={{ color: '#fff', fontSize: 23, fontFamily: 'Georgia, serif', fontWeight: 700, letterSpacing: '.5px' }}>{course.monogram}</span>
-                  <button type="button" aria-label="Course options" onClick={() => alert(`${course.title} course options`)} style={{ position: 'absolute', right: 10, top: 8, border: 0, background: 'transparent', color: '#fff', fontSize: 20, cursor: 'pointer' }}>⋮</button>
+                  <button type="button" aria-label="Course options" onClick={(event) => { event.stopPropagation(); alert(`${course.title} course options`) }} style={{ position: 'absolute', right: 10, top: 8, border: 0, background: 'transparent', color: '#fff', fontSize: 20, cursor: 'pointer' }}>⋮</button>
                   <span style={{ position: 'absolute', right: 13, bottom: 10, color: 'rgba(255,255,255,.82)', fontSize: 11 }}>{course.students} students</span>
                 </div>
                 <div style={{ minHeight: 142, padding: '13px 15px 10px' }}>
-                  <strong style={{ display: 'block', color: c.ink, fontSize: 15, lineHeight: 1.25, fontWeight: 700, textAlign: 'left' }}>{course.title}</strong>
-                  <div style={{ color: c.muted, fontSize: 12, marginTop: 4, textAlign: 'left' }}>{course.code} · {course.group}</div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: c.muted, fontSize: 10, marginTop: 11 }}>
-                    <span>Term progress</span><strong style={{ color: c.ink }}>{course.progress}%</strong>
+                  <strong style={{ display: 'block', color: pageInk, fontSize: 15, lineHeight: 1.25, fontWeight: 700, textAlign: 'left' }}>{course.title}</strong>
+                  <div style={{ color: pageMuted, fontSize: 12, marginTop: 4, textAlign: 'left' }}>{course.code} · {course.group}</div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: pageMuted, fontSize: 10, marginTop: 11 }}>
+                    <span>Term progress</span><strong style={{ color: pageInk }}>{course.progress}%</strong>
                   </div>
                   <div style={{ height: 4, background: '#edf0f4', borderRadius: 999, marginTop: 5, overflow: 'hidden' }}>
                     <div style={{ width: `${course.progress}%`, height: '100%', background: course.accent, borderRadius: 999 }} />
@@ -208,35 +336,169 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
               </article>
             ))}
           </div>
+          <h2 style={{ margin: '34px 0 16px', color: pageInk, fontSize: 23, fontWeight: 600 }}>Quick Access</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(150px, 1fr))', gap: 16 }}>
+            {[
+              ['Question Bank', 'Create, manage & organize questions', '▨', '#7775df'],
+              ['Reports', 'View academic & performance reports', '▥', '#2d86c9'],
+              ['Students', 'Manage student records & progress', '♙', '#3b82cc'],
+              ['Subjects', 'Create & manage subjects', '▱', '#b27a16'],
+            ].map(([title, description, icon, color]) => (
+              <button
+                key={title}
+                type="button"
+                onMouseEnter={() => setActiveQuickAccess(title)}
+                onMouseLeave={() => setActiveQuickAccess(null)}
+                onFocus={() => setActiveQuickAccess(title)}
+                onBlur={() => setActiveQuickAccess(null)}
+                onClick={() => onNavigate(title === 'Question Bank' ? 'question-bank' : title === 'Reports' ? 'reports' : title === 'Students' ? 'students' : 'subjects')}
+                style={{ minHeight: 128, textAlign: 'left', border: `2px solid ${activeQuickAccess === title ? c.blue : pageBorder}`, borderRadius: 8, padding: 16, background: activeQuickAccess === title ? (night ? '#25365d' : '#edf3ff') : pageSurface, color: pageInk, cursor: 'pointer', boxShadow: activeQuickAccess === title ? `0 0 0 3px ${c.blue}33, 0 8px 24px rgba(49,87,213,.18)` : night ? '0 10px 24px rgba(0,0,0,.16)' : '0 5px 18px rgba(32,40,58,.08)', transform: activeQuickAccess === title ? 'translateY(-2px)' : 'none', transition: 'all .16s ease' }}
+              >
+                <span style={{ display: 'grid', placeItems: 'center', width: 48, height: 48, borderRadius: 8, background: color, color: '#fff', fontSize: 24, marginBottom: 12 }}>{icon}</span>
+                <strong style={{ display: 'block', fontSize: 14 }}>{title}</strong>
+                <span style={{ display: 'block', color: pageMuted, fontSize: 11, lineHeight: 1.35, marginTop: 4 }}>{description}</span>
+              </button>
+            ))}
+          </div>
         </main>
 
         <aside style={{ display: 'grid', gap: 16 }}>
-          <section style={{ background: pageSurface, border: `1px solid ${pageBorder}`, borderRadius: 5, padding: 18 }}>
+          <section
+            style={{ background: activeTask ? (night ? '#25365d' : '#edf3ff') : pageSurface, border: `1px solid ${activeTask ? c.blue : pageBorder}`, borderRadius: 5, padding: 18, boxShadow: activeTask ? `0 0 0 2px ${c.blue}33` : 'none', transition: 'all .16s ease' }}
+          >
             <h2 style={{ margin: '0 0 8px', color: pageInk, fontSize: 18, fontWeight: 500 }}>To Do</h2>
-            {tasks.map(([title, subject, due], index) => (
-              <div key={title} style={{ display: 'grid', gridTemplateColumns: '22px 1fr', gap: 8, borderTop: `1px solid ${c.border}`, padding: '12px 0' }}>
+            {tasks.map(([title, subject, due, target], index) => (
+              <button
+                type="button"
+                key={title}
+                onMouseEnter={() => setActiveTask(title)}
+                onMouseLeave={() => setActiveTask(null)}
+                onFocus={() => setActiveTask(title)}
+                onBlur={() => setActiveTask(null)}
+                onClick={() => onNavigate(target as Section)}
+                style={{ width: '100%', display: 'grid', gridTemplateColumns: '22px 1fr', gap: 8, border: 0, borderTop: `1px solid ${activeTask === title ? c.blue : c.border}`, padding: '12px 6px', background: activeTask === title ? (night ? '#314878' : '#e1ebff') : 'transparent', textAlign: 'left', cursor: 'pointer', borderRadius: 4 }}
+              >
                 <span style={{ width: 18, height: 18, display: 'grid', placeItems: 'center', borderRadius: '50%', background: c.blue, color: '#fff', fontSize: 10, fontWeight: 700 }}>{index + 1}</span>
                 <div>
                   <strong style={{ display: 'block', color: '#2778bc', fontSize: 13, lineHeight: 1.25, fontWeight: 500 }}>{title}</strong>
                   <span style={{ display: 'block', color: c.muted, fontSize: 11.5, lineHeight: 1.35, marginTop: 3 }}>{subject}</span>
                   <span style={{ display: 'block', color: c.muted, fontSize: 11, marginTop: 3 }}>{due}</span>
                 </div>
-              </div>
+              </button>
             ))}
-            <button type="button" onClick={() => alert('Opening all priority tasks')} style={{ border: 0, background: 'transparent', color: c.blue, padding: '4px 0 0', fontSize: 12, cursor: 'pointer' }}>10 more…</button>
+            <button type="button" onClick={() => onNavigate('notifications')} style={{ border: 0, background: 'transparent', color: c.blue, padding: '4px 0 0', fontSize: 12, cursor: 'pointer' }}>10 more…</button>
           </section>
-          <section style={{ background: pageSurface, border: `1px solid ${pageBorder}`, borderRadius: 5, padding: 18 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <h2 style={{ margin: 0, color: pageInk, fontSize: 18, fontWeight: 500 }}>Coming Up</h2>
-              <button type="button" onClick={() => onNavigate('examinations')} style={{ border: 0, background: 'transparent', color: c.blue, fontSize: 11, cursor: 'pointer' }}>View Calendar</button>
+          <section
+            role="button"
+            tabIndex={0}
+            onClick={() => onNavigate('reports')}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') onNavigate('reports')
+            }}
+            onMouseEnter={() => setReportHighlighted(true)}
+            onMouseLeave={() => setReportHighlighted(false)}
+            onFocus={() => setReportHighlighted(true)}
+            onBlur={() => setReportHighlighted(false)}
+            style={{ background: reportHighlighted ? (night ? '#25365d' : '#edf3ff') : pageSurface, border: `1px solid ${reportHighlighted ? c.blue : pageBorder}`, borderRadius: 5, padding: 18, cursor: 'pointer', boxShadow: reportHighlighted ? `0 0 0 3px ${c.blue}33, 0 8px 24px rgba(49,87,213,.16)` : 'none', transition: 'all .16s ease' }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <h2 style={{ margin: 0, color: pageInk, fontSize: 18, fontWeight: 500 }}>Reports Overview</h2>
+              <button type="button" onClick={() => onNavigate('reports')} style={{ border: `1px solid ${pageBorder}`, borderRadius: 6, background: night ? '#202a40' : '#fff', color: pageInk, fontSize: 10, padding: '7px 9px', cursor: 'pointer' }}>This Term ▾</button>
             </div>
-            <div style={{ borderLeft: `3px solid ${c.blue}`, padding: '2px 0 2px 10px' }}>
-              <strong style={{ display: 'block', color: c.ink, fontSize: 13 }}>Physics Mid Term</strong>
-              <span style={{ display: 'block', color: c.muted, fontSize: 11.5, marginTop: 4 }}>PHY 302 · 21 Dec, 11:00</span>
-            </div>
+            <strong style={{ display: 'block', color: pageInk, fontSize: 13, marginBottom: 8 }}>Class Performance (Avg %)</strong>
+            <svg viewBox="0 0 260 178" role="img" aria-label="Class performance bar chart" style={{ width: '100%', display: 'block', overflow: 'visible' }}>
+              {[['100%', 18], ['80%', 43], ['60%', 68], ['40%', 93], ['20%', 118], ['0%', 143]].map(([label, y]) => (
+                <g key={String(label)}>
+                  <text x="0" y={Number(y) + 4} fill={pageMuted} fontSize="10">{String(label)}</text>
+                  <line x1="35" y1={Number(y)} x2="256" y2={Number(y)} stroke={night ? '#35415a' : '#dfe3ea'} strokeWidth="1" />
+                </g>
+              ))}
+              <line x1="35" y1="143" x2="256" y2="143" stroke={night ? '#59647a' : '#9ca5b5'} strokeWidth="1" />
+              {[
+                { label: 'AM', value: 85, x: 43, color: '#8273ef', height: 106 },
+                { label: 'AP', value: 78, x: 93, color: '#27aee1', height: 98 },
+                { label: 'ES', value: 82, x: 143, color: '#22c6a8', height: 103 },
+                { label: 'CS', value: 88, x: 193, color: '#e2a43a', height: 110 },
+              ].map((bar) => (
+                <g key={bar.label}>
+                  <rect x={bar.x} y={143 - bar.height} width="38" height={bar.height} fill={bar.color} />
+                  <text x={bar.x + 19} y={134 - bar.height} fill={pageInk} fontSize="10" fontWeight="700" textAnchor="middle">{bar.value}%</text>
+                  <text x={bar.x + 19} y="164" fill={pageInk} fontSize="11" textAnchor="middle">{bar.label}</text>
+                </g>
+              ))}
+            </svg>
           </section>
         </aside>
       </div>
+
+      {quickActionModal && (
+        <div
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setQuickActionModal(null)
+          }}
+          style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'grid', placeItems: 'center', background: 'rgba(7,12,24,.62)', padding: 20 }}
+        >
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (!actionName.trim()) return
+              try {
+                const storageKey = `sim-erp-teacher-${quickActionModal}`
+                const existing = JSON.parse(localStorage.getItem(storageKey) || '[]') as unknown[]
+                localStorage.setItem(storageKey, JSON.stringify([
+                  ...existing,
+                  { name: actionName.trim(), details: actionDetails.trim(), date: actionDate, term: selectedTerm, createdAt: new Date().toISOString() },
+                ]))
+              } catch {
+                // The confirmation remains visible even if browser storage is unavailable.
+              }
+              window.dispatchEvent(new Event('sim-erp-data-updated'))
+              setActionSaved(true)
+            }}
+            style={{ width: 'min(480px, 100%)', border: `1px solid ${menuBorder}`, borderRadius: 10, background: menuSurface, color: pageInk, boxShadow: '0 24px 70px rgba(0,0,0,.38)', padding: 20 }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+              <h2 style={{ margin: 0, fontSize: 20 }}>
+                {quickActionModal === 'class' ? 'Create class' : quickActionModal === 'examination' ? 'Add examination' : 'Create announcement'}
+              </h2>
+              <button type="button" aria-label="Close" onClick={() => setQuickActionModal(null)} style={{ width: 32, height: 32, border: `1px solid ${menuBorder}`, borderRadius: 6, background: 'transparent', color: pageInk, cursor: 'pointer' }}>×</button>
+            </div>
+
+            {actionSaved ? (
+              <div style={{ marginTop: 18 }}>
+                <div style={{ borderRadius: 8, background: night ? '#1f3d35' : '#eaf7f2', color: night ? '#8ee7c4' : '#176b53', padding: 14, fontSize: 13, fontWeight: 700 }}>
+                  {quickActionModal === 'class' ? 'Class' : quickActionModal === 'examination' ? 'Examination' : 'Announcement'} created: {actionName}
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 18 }}>
+                  <button type="button" onClick={() => setQuickActionModal(null)} style={{ height: 38, border: 0, borderRadius: 7, background: c.blue, color: '#fff', padding: '0 16px', fontWeight: 800, cursor: 'pointer' }}>Done</button>
+                </div>
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gap: 14, marginTop: 18 }}>
+                <label style={{ display: 'grid', gap: 6, fontSize: 12, fontWeight: 700 }}>
+                  {quickActionModal === 'class' ? 'Class name' : quickActionModal === 'examination' ? 'Examination name' : 'Announcement title'}
+                  <input required value={actionName} onChange={(event) => setActionName(event.target.value)} style={{ height: 38, border: `1px solid ${menuBorder}`, borderRadius: 7, background: pageSurface, color: pageInk, padding: '0 10px' }} />
+                </label>
+                <label style={{ display: 'grid', gap: 6, fontSize: 12, fontWeight: 700 }}>
+                  {quickActionModal === 'announcement' ? 'Message' : 'Details'}
+                  <textarea value={actionDetails} onChange={(event) => setActionDetails(event.target.value)} rows={4} style={{ resize: 'vertical', border: `1px solid ${menuBorder}`, borderRadius: 7, background: pageSurface, color: pageInk, padding: 10 }} />
+                </label>
+                {quickActionModal === 'examination' && (
+                  <label style={{ display: 'grid', gap: 6, fontSize: 12, fontWeight: 700 }}>
+                    Date
+                    <input type="date" value={actionDate} onChange={(event) => setActionDate(event.target.value)} style={{ height: 38, border: `1px solid ${menuBorder}`, borderRadius: 7, background: pageSurface, color: pageInk, padding: '0 10px' }} />
+                  </label>
+                )}
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 4 }}>
+                  <button type="button" onClick={() => setQuickActionModal(null)} style={{ height: 38, border: `1px solid ${menuBorder}`, borderRadius: 7, background: 'transparent', color: pageInk, padding: '0 14px', fontWeight: 700, cursor: 'pointer' }}>Cancel</button>
+                  <button type="submit" style={{ height: 38, border: 0, borderRadius: 7, background: c.blue, color: '#fff', padding: '0 14px', fontWeight: 800, cursor: 'pointer' }}>Save</button>
+                </div>
+              </div>
+            )}
+          </form>
+        </div>
+      )}
     </div>
   )
 }
@@ -252,7 +514,10 @@ export default function Dashboard() {
   const [, setMobileMenu] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [night, setNight] = useState(() => {
-    try { return localStorage.getItem('sim-erp-teacher-night') === 'true' } catch { return false }
+    try {
+      const saved = localStorage.getItem('sim-erp-teacher-night')
+      return saved === null ? false : saved === 'true'
+    } catch { return false }
   })
 
   useEffect(() => {
@@ -280,7 +545,12 @@ export default function Dashboard() {
   const content = {
     dashboard: <Overview onNavigate={navigate} night={night} />,
     classes: <MyClasses night={night} />,
+    students: <StudentList night={night} />,
+    subjects: <MySubjects night={night} />,
+    'question-bank': <QuestionList night={night} />,
     examinations: <ExamSchedule night={night} />,
+    attendance: <Attendance night={night} />,
+    reports: <Reports night={night} />,
     notifications: <Notifications night={night} />,
     performance: <StudentPerformance night={night} />,
     profile: <MyProfile night={night} />,
@@ -304,7 +574,6 @@ export default function Dashboard() {
             </button>
           ))}
         </nav>
-        <div style={{ position: 'absolute', bottom: 18, left: 20, right: 20, borderTop: '1px solid rgba(255,255,255,.09)', paddingTop: 14, color: '#8791a5', fontSize: 10 }}>Academic year 2026–27</div>
       </aside>
 
       <div style={{ marginLeft: 224, width: 'calc(100% - 224px)', minHeight: '100vh' }}>
@@ -318,18 +587,18 @@ export default function Dashboard() {
             }}
             placeholder="⌕  Search courses, students, exams"
             aria-label="Search teacher workspace"
-            style={{ color: c.ink, background: '#f6f7f9', border: 0, outline: 'none', borderRadius: 999, width: 300, padding: '10px 14px', fontSize: 12 }}
+            style={{ color: c.ink, background: '#f6f7f9', border: 0, outline: 'none', borderRadius: 999, width: 390, maxWidth: '36vw', flex: '0 1 390px', padding: '10px 14px', fontSize: 12 }}
           />
-          <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 11 }}>
-            <button type="button" onClick={() => setNight((value) => !value)} title={night ? 'Switch to day mode' : 'Switch to night mode'} aria-label={night ? 'Switch to day mode' : 'Switch to night mode'} style={{ width: 34, height: 34, border: `1px solid ${night ? '#3a4968' : c.border}`, borderRadius: '50%', background: night ? '#1b2742' : '#fff', color: night ? '#f6cf72' : '#65728a', cursor: 'pointer', fontSize: 16 }}>
+          <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, minWidth: 0 }}>
+            <button type="button" onClick={() => setNight((value) => !value)} title={night ? 'Switch to day mode' : 'Switch to night mode'} aria-label={night ? 'Switch to day mode' : 'Switch to night mode'} style={{ width: 36, height: 36, border: `1px solid ${night ? '#3a4968' : c.border}`, borderRadius: '50%', background: night ? '#1b2742' : '#fff', color: night ? '#f6cf72' : '#65728a', cursor: 'pointer', fontSize: 17, display: 'grid', placeItems: 'center', boxShadow: '0 2px 8px rgba(0,0,0,.12)' }}>
               {night ? '☀' : '☾'}
             </button>
-            <button type="button" title="Notifications" onClick={() => navigate('notifications')} style={{ border: 0, background: 'transparent', color: night ? '#b8c4db' : c.muted, fontSize: 18, cursor: 'pointer' }}>◇</button>
-            <button type="button" onClick={() => navigate('profile')} style={{ border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 11, cursor: 'pointer', color: night ? '#ffffff' : c.ink, padding: '4px', borderRadius: 8 }}>
-              <span style={{ width: 36, height: 36, borderRadius: '50%', background: c.navy2, color: '#fff', display: 'grid', placeItems: 'center', fontFamily: 'Georgia, serif' }}>T</span>
-              <span style={{ textAlign: 'left' }}><strong style={{ display: 'block', fontSize: 12, color: night ? '#ffffff' : c.ink, fontWeight: 800 }}>Dr. Teacher</strong><small style={{ display: 'block', color: night ? '#b8c4db' : c.muted, marginTop: 2 }}>Faculty account</small></span>
+            <button type="button" title="Notifications" aria-label="Notifications" onClick={() => navigate('notifications')} style={{ width: 36, height: 36, border: `1px solid ${night ? '#3a4968' : c.border}`, borderRadius: '50%', background: night ? '#1b2742' : '#fff', color: night ? '#b8c4db' : c.muted, fontSize: 18, cursor: 'pointer', display: 'grid', placeItems: 'center', boxShadow: '0 2px 8px rgba(0,0,0,.12)' }}>♢</button>
+            <button type="button" onClick={() => navigate('profile')} style={{ height: 44, border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', color: night ? '#ffffff' : c.ink, padding: '4px 2px', borderRadius: 8, marginLeft: 4, flexShrink: 0 }}>
+              <span style={{ width: 38, height: 38, borderRadius: '50%', background: '#263757', color: '#fff', display: 'grid', placeItems: 'center', fontFamily: 'Georgia, serif', fontSize: 16, border: '2px solid rgba(255,255,255,.18)' }}>T</span>
+              <span style={{ width: 92, textAlign: 'left', lineHeight: 1 }}><strong style={{ display: 'block', fontSize: 12, color: night ? '#ffffff' : c.ink, fontWeight: 800, whiteSpace: 'nowrap' }}>Dr. Teacher</strong><small style={{ display: 'block', color: night ? '#b8c4db' : c.muted, marginTop: 5, whiteSpace: 'nowrap' }}>Faculty account</small></span>
             </button>
-            <button type="button" onClick={handleLogout} title="Sign out" style={{ height: 34, border: `1px solid ${night ? '#6a4050' : c.border}`, borderRadius: 7, background: night ? '#281d31' : '#fff', color: night ? '#ff8795' : c.red, padding: '0 11px', fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>Sign out</button>
+            <button type="button" onClick={handleLogout} title="Sign out" style={{ height: 36, border: `1px solid ${night ? '#6a4050' : c.border}`, borderRadius: 7, background: night ? '#281d31' : '#fff', color: night ? '#ff8795' : c.red, padding: '0 13px', fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', marginLeft: 10, flexShrink: 0 }}>Sign out</button>
           </div>
         </header>
         <main style={{ padding: '24px 30px 40px' }}>

@@ -1,11 +1,39 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 export default function ExamSchedule({ night = false }: { night?: boolean }) {
   const [selected, setSelected] = useState<number | null>(null)
-  const exams = [
+  const [customExaminations, setCustomExaminations] = useState<Array<{ name: string; details?: string; date?: string; term?: string }>>([])
+  const staticExams = [
     ['Mathematics Unit Test', 'Class 10-A', '20 Dec 2026', '09:00', 'Scheduled'],
     ['Physics Mid Term', 'Class 10-B', '21 Dec 2026', '11:00', 'Draft'],
     ['Science Assessment', 'Class 9-B', '22 Dec 2026', '10:00', 'Scheduled'],
+  ]
+  const selectedTerm = (() => {
+    try { return localStorage.getItem('sim-erp-teacher-term') || '2026–27' } catch { return '2026–27' }
+  })()
+
+  useEffect(() => {
+    const loadExaminations = () => {
+      try {
+        setCustomExaminations(JSON.parse(localStorage.getItem('sim-erp-teacher-examination') || '[]') as Array<{ name: string; details?: string; date?: string; term?: string }>)
+      } catch {
+        setCustomExaminations([])
+      }
+    }
+    loadExaminations()
+    window.addEventListener('sim-erp-data-updated', loadExaminations)
+    window.addEventListener('storage', loadExaminations)
+    return () => {
+      window.removeEventListener('sim-erp-data-updated', loadExaminations)
+      window.removeEventListener('storage', loadExaminations)
+    }
+  }, [])
+
+  const exams = [
+    ...staticExams,
+    ...customExaminations
+      .filter((item) => !item.term || item.term === selectedTerm)
+      .map((item) => [item.name, item.details || 'Teacher portal', item.date || 'Not set', 'TBD', 'Scheduled']),
   ]
   return (
     <div>

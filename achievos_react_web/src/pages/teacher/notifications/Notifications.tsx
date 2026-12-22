@@ -1,11 +1,39 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 export default function Notifications({ night = false }: { night?: boolean }) {
   const [selected, setSelected] = useState<number | null>(null)
-  const notifications = [
+  const [customAnnouncements, setCustomAnnouncements] = useState<Array<{ name: string; details?: string; term?: string }>>([])
+  const staticNotifications = [
     ['Exam draft submitted', 'Physics Mid Term draft is ready for review.', '10 minutes ago'],
     ['New student submission', '18 students submitted the Mathematics assignment.', '1 hour ago'],
     ['Timetable updated', 'Class 9-A Mathematics period moved to 14:00.', 'Yesterday'],
+  ]
+  const selectedTerm = (() => {
+    try { return localStorage.getItem('sim-erp-teacher-term') || '2026–27' } catch { return '2026–27' }
+  })()
+
+  useEffect(() => {
+    const loadAnnouncements = () => {
+      try {
+        setCustomAnnouncements(JSON.parse(localStorage.getItem('sim-erp-teacher-announcement') || '[]') as Array<{ name: string; details?: string; term?: string }>)
+      } catch {
+        setCustomAnnouncements([])
+      }
+    }
+    loadAnnouncements()
+    window.addEventListener('sim-erp-data-updated', loadAnnouncements)
+    window.addEventListener('storage', loadAnnouncements)
+    return () => {
+      window.removeEventListener('sim-erp-data-updated', loadAnnouncements)
+      window.removeEventListener('storage', loadAnnouncements)
+    }
+  }, [])
+
+  const notifications = [
+    ...staticNotifications,
+    ...customAnnouncements
+      .filter((item) => !item.term || item.term === selectedTerm)
+      .map((item) => [item.name, item.details || 'Announcement', 'Just now']),
   ]
   return (
     <section style={{ background: night ? '#172033' : '#fff', border: `1px solid ${night ? '#293650' : '#e1e5ec'}`, borderRadius: 8, color: night ? '#edf2ff' : '#20283a' }}>
