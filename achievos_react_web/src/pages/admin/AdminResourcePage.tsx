@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { CheckCircle2, ChevronRight, Clock3, Edit2, GraduationCap, Plus, Search, Trash2, Users, X, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ConfirmDeleteModal from '../../components/ConfirmDeleteModal'
+import { useAdminAcademicData } from '../../app/providers/AdminAcademicDataContext'
 import { classesData } from '../../data/classesData'
-import { studentsData } from '../../data/studentsData'
+import type { ClassRecord } from '../../data/classesData'
+import { studentsData, type StudentRecord } from '../../data/studentsData'
 import { teachersData } from '../../data/teachersData'
 import StudentDetailsModal from './Students/StudentDetailsModal'
 import TeacherDetailsModal from './Teachers/TeacherDetailsModal'
@@ -168,7 +170,7 @@ const resourceConfigs = {
     title: 'Students',
     description: 'Manage student profiles, enrollment, and academic status.',
     addLabel: 'Add Student',
-    columns: ['Student', 'Student ID', 'Program', 'Joined', 'Status'],
+    columns: ['Student', 'Student ID', 'Program', 'Class', 'Joined', 'Status'],
     stats: [{ label: 'Total Students', value: '2,480', change: '+12.8% this term', tone: 'blue' }, { label: 'Active Students', value: '2,216', change: 'Across all programs', tone: 'green' }, { label: 'New Enrollments', value: '128', change: 'This month', tone: 'purple' }, { label: 'Needs Review', value: '46', change: 'Applications pending', tone: 'amber' }],
     rows: studentsData.map((student) => ({
       Student: student.name,
@@ -278,11 +280,11 @@ const singularResourceNames: Record<AdminResourceKey, string> = {
   scholarships: 'Scholarship',
 }
 
-const statTones: Record<string, { classes: string; icon: LucideIcon }> = {
-  blue: { classes: 'bg-blue-50 text-blue-600', icon: Users },
-  green: { classes: 'bg-emerald-50 text-emerald-600', icon: CheckCircle2 },
-  purple: { classes: 'bg-violet-50 text-violet-600', icon: GraduationCap },
-  amber: { classes: 'bg-amber-50 text-amber-600', icon: Clock3 },
+const statTones: Record<string, { classes: string; accent: string; icon: LucideIcon }> = {
+  blue: { classes: 'bg-blue-50 text-blue-600', accent: 'bg-blue-600', icon: Users },
+  green: { classes: 'bg-emerald-50 text-emerald-600', accent: 'bg-emerald-600', icon: CheckCircle2 },
+  purple: { classes: 'bg-violet-50 text-violet-600', accent: 'bg-violet-600', icon: GraduationCap },
+  amber: { classes: 'bg-amber-50 text-amber-600', accent: 'bg-amber-500', icon: Clock3 },
 }
 
 function statusClass(status: string) {
@@ -291,6 +293,43 @@ function statusClass(status: string) {
   if (['pending', 'upcoming', 'scheduled', 'draft'].includes(normalized)) return 'bg-amber-50 text-amber-700'
   if (['cancelled', 'failed', 'rejected'].includes(normalized)) return 'bg-rose-50 text-rose-700'
   return 'bg-slate-100 text-slate-600'
+}
+
+function findStudentProfile(value: string, students: StudentRecord[], classes: ClassRecord[]): StudentRecord | undefined {
+  const record = students.find((student) => (
+    student.name === value || student.studentId === value || student.rollNumber === value
+  ))
+  if (record) return record
+
+  for (const classRecord of classes) {
+    const rosterStudent = classRecord.students.find((student) => (
+      student.name === value || student.rollNumber === value || student.studentId === value
+    ))
+    if (rosterStudent) {
+      return {
+        name: rosterStudent.name,
+        studentId: rosterStudent.studentId ?? `STU-${rosterStudent.rollNumber.replace(/[^a-zA-Z0-9]/g, '')}`,
+        rollNumber: rosterStudent.rollNumber,
+        program: 'Not recorded',
+        classId: classRecord.id,
+        joinedDate: 'Not recorded',
+        status: rosterStudent.status,
+        profilePic: '',
+        previousResult: '',
+        remarks: '',
+        subjects: classRecord.subjects,
+      }
+    }
+  }
+  return undefined
+}
+
+function findTeacherProfile(value: string, classes: ClassRecord[]) {
+  const teacher = teachersData.find((record) => record.name === value || record.employeeId === value)
+  if (!teacher) return undefined
+  const assignedClass = classes.find((classRecord) => classRecord.teacherId === teacher.employeeId)
+    ?? classes.find((classRecord) => classRecord.classTeacher === teacher.name)
+  return { ...teacher, classInCharge: assignedClass?.name ?? teacher.classInCharge }
 }
 
 export default function AdminResourcePage({
@@ -305,31 +344,59 @@ export default function AdminResourcePage({
   initialRows?: Array<Record<string, string>>
 }) {
   const config: ResourceConfig = resourceConfigs[resourceKey]
-  const [rows, setRows] = useState<Array<Record<string, string>>>(initialRows ?? config.rows)
+  const { classes, students, saveClass, deleteClass, saveStudent, deleteStudent } = useAdminAcademicData()
+  const sourceRows = resourceKey === 'students'
+    ? students.map((student) => ({
+      Student: student.name,
+      'Student ID': student.studentId,
+      Program: student.program,
+      Class: classes.find((classRecord) => classRecord.id === student.classId)?.name ?? '',
+      Joined: student.joinedDate,
+      Status: student.status,
+    }))
+    : resourceKey === 'classes'
+      ? classes.map((classRecord) => ({
+        Class: classRecord.name,
+        Level: classRecord.level,
+        Students: String(classRecord.students.length),
+        'Class Teacher': classRecord.classTeacher,
+        Status: classRecord.status,
+      }))
+      : initialRows ?? config.rows
+  const editableColumns = config.columns.filter((column) => (
+    column.toLowerCase() !== 'id'
+    && !(resourceKey === 'students' && column === 'Student ID')
+    && !(resourceKey === 'classes' && column === 'Students')
+  ))
+  const [rows, setRows] = useState<Array<Record<string, string>>>(sourceRows)
   const [search, setSearch] = useState('')
   const [modalOpen, setModalOpen] = useState(Boolean(initialAction))
   const [editingIndex, setEditingIndex] = useState<number | null>(initialAction === 'edit' ? 0 : null)
   const [formValues, setFormValues] = useState<Record<string, string>>(() => (
     initialAction === 'edit'
-      ? { ...config.rows[0] }
+      ? { ...(sourceRows[0] ?? {}) }
       : Object.fromEntries(config.columns.map((column, index) => [column, index === config.columns.length - 1 && column.toLowerCase() === 'status' ? 'Active' : '']))
   ))
   const [deleteTarget, setDeleteTarget] = useState<{ index: number; name: string } | null>(null)
-  const [selectedStudent, setSelectedStudent] = useState<(typeof studentsData)[number] | null>(null)
+  const [selectedStudent, setSelectedStudent] = useState<StudentRecord | null>(null)
   const [selectedTeacher, setSelectedTeacher] = useState<(typeof teachersData)[number] | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const toastTimer = useRef<number | null>(null)
+  const selectedStudentClass = selectedStudent
+    ? classes.find((classRecord) => classRecord.id === selectedStudent.classId) ?? null
+    : null
 
   const filteredRows = useMemo(
     () => rows.filter((row) => Object.values(row).some((value) => value.toLowerCase().includes(search.trim().toLowerCase()))),
     [rows, search],
   )
-  const editableColumns = config.columns.filter((column) => column.toLowerCase() !== 'id')
   const heading = pageTitle ?? config.title
 
   const openAddModal = () => {
     setEditingIndex(null)
-    setFormValues(Object.fromEntries(editableColumns.map((column, index) => [column, index === editableColumns.length - 1 && column.toLowerCase() === 'status' ? 'Active' : ''])))
+    const values = Object.fromEntries(editableColumns.map((column, index) => [column, index === editableColumns.length - 1 && column.toLowerCase() === 'status' ? 'Active' : '']))
+    if (resourceKey === 'students') values.Class = classes[0]?.name ?? ''
+    setFormValues(values)
     setModalOpen(true)
   }
 
@@ -339,27 +406,80 @@ export default function AdminResourcePage({
     setModalOpen(true)
   }
 
-  const editSelectedTeacher = () => {
-    if (!selectedTeacher) return
-    const teacherIndex = rows.findIndex((row) => row.Teacher === selectedTeacher.name)
-    setSelectedTeacher(null)
-    if (teacherIndex >= 0) openEditModal(teacherIndex)
-  }
-
-  const editSelectedStudent = () => {
-    if (!selectedStudent) return
-    const studentIndex = rows.findIndex((row) => row.Student === selectedStudent.name)
-    setSelectedStudent(null)
-    if (studentIndex >= 0) openEditModal(studentIndex)
-  }
-
   const saveRecord = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (editingIndex === null) {
-      setRows((current) => [{ ...formValues }, ...current])
-    } else {
-      setRows((current) => current.map((row, index) => index === editingIndex ? { ...row, ...formValues } : row))
+    const previousRow = editingIndex === null ? null : rows[editingIndex]
+    const nextRow = { ...formValues }
+
+    if (resourceKey === 'classes') {
+      const previousClass = previousRow
+        ? classes.find((classRecord) => classRecord.name === previousRow.Class)
+        : undefined
+      const classRecord: ClassRecord = previousClass
+        ? {
+          ...previousClass,
+          name: formValues.Class ?? previousClass.name,
+          level: formValues.Level ?? previousClass.level,
+          teacherId: teachersData.find((teacher) => teacher.name === formValues['Class Teacher'])?.employeeId ?? '',
+          classTeacher: formValues['Class Teacher'] ?? previousClass.classTeacher,
+          status: formValues.Status === 'Pending' ? 'Pending' : 'Active',
+        }
+        : {
+          id: `class-${Date.now()}`,
+          name: formValues.Class ?? '',
+          level: formValues.Level ?? '',
+          teacherId: teachersData.find((teacher) => teacher.name === formValues['Class Teacher'])?.employeeId ?? '',
+          classTeacher: formValues['Class Teacher'] ?? '',
+          classLeader: '',
+          subjects: [],
+          status: formValues.Status === 'Pending' ? 'Pending' : 'Active',
+          students: [],
+        }
+      saveClass(classRecord)
+      nextRow.Class = classRecord.name
+      nextRow.Students = String(classRecord.students.length)
     }
+
+    if (resourceKey === 'students') {
+      const previousStudent = previousRow
+        ? students.find((student) => student.studentId === previousRow['Student ID'])
+        : undefined
+      const assignedClass = classes.find((classRecord) => classRecord.name === formValues.Class)
+      const nextId = previousStudent?.studentId ?? `STU-${students.reduce((max, student) => {
+        const number = Number(student.studentId.match(/\d+$/)?.[0] ?? 0)
+        return Math.max(max, number)
+      }, 0) + 1}`
+      const student: StudentRecord = {
+        name: formValues.Student ?? '',
+        studentId: nextId,
+        rollNumber: previousStudent?.rollNumber ?? (assignedClass
+          ? `${assignedClass.id.replace(/^class-/, '').replace(/-/g, '').toUpperCase()}-${String(assignedClass.students.length + 1).padStart(3, '0')}`
+          : nextId),
+        program: formValues.Program ?? '',
+        classId: assignedClass?.id ?? '',
+        streamId: previousStudent?.streamId ?? '',
+        joinedDate: formValues.Joined ?? '',
+        status: formValues.Status === 'Pending' ? 'Pending' : 'Active',
+        profilePic: previousStudent?.profilePic ?? '',
+        email: previousStudent?.email ?? '',
+        phone: previousStudent?.phone ?? '',
+        previousResult: previousStudent?.previousResult ?? 'No previous results yet.',
+        attendance: previousStudent?.attendance,
+        remarks: previousStudent?.remarks ?? 'No remarks added yet.',
+        subjects: previousStudent?.subjects ?? assignedClass?.subjects ?? [],
+      }
+      saveStudent(student)
+      nextRow.Student = student.name
+      nextRow['Student ID'] = student.studentId
+      nextRow.Class = assignedClass?.name ?? ''
+    }
+
+    if (editingIndex === null) {
+      setRows((current) => [nextRow, ...current])
+    } else {
+      setRows((current) => current.map((row, index) => index === editingIndex ? { ...row, ...nextRow } : row))
+    }
+
     setModalOpen(false)
   }
 
@@ -370,6 +490,12 @@ export default function AdminResourcePage({
 
   const confirmDelete = () => {
     if (!deleteTarget) return
+    const targetRow = rows[deleteTarget.index]
+    if (resourceKey === 'students' && targetRow?.['Student ID']) deleteStudent(targetRow['Student ID'])
+    if (resourceKey === 'classes') {
+      const classRecord = classes.find((record) => record.name === targetRow?.Class)
+      if (classRecord) deleteClass(classRecord.id)
+    }
     setRows((current) => current.filter((_, rowIndex) => rowIndex !== deleteTarget.index))
     setToast(`${singularResourceNames[resourceKey]} deleted`)
     setDeleteTarget(null)
@@ -380,6 +506,17 @@ export default function AdminResourcePage({
   useEffect(() => () => {
     if (toastTimer.current !== null) window.clearTimeout(toastTimer.current)
   }, [])
+
+  useEffect(() => {
+    if (!selectedStudent && !selectedTeacher) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      if (selectedTeacher) setSelectedTeacher(null)
+      else setSelectedStudent(null)
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [selectedStudent, selectedTeacher])
 
   return (
     <div className="space-y-6">
@@ -394,12 +531,15 @@ export default function AdminResourcePage({
         </button>
       </div>
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {config.stats.map((stat) => (
-          <article key={stat.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="mb-3 flex items-center justify-between"><p className="text-xs font-medium text-slate-500">{stat.label}</p><span className={`grid h-8 w-8 place-items-center rounded-lg ${statTones[stat.tone].classes}`}><StatIcon icon={statTones[stat.tone].icon} /></span></div>
-            <p className="text-2xl font-bold tracking-tight text-slate-800">{stat.value}</p>
-            <p className="mt-1.5 text-[10px] text-slate-400">{stat.change}</p>
+          <article key={stat.label} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <span className={`block h-1 ${statTones[stat.tone].accent}`} />
+            <div className="p-3 sm:p-4">
+              <div className="mb-3 flex items-center justify-between gap-2"><p className="text-xs font-medium text-slate-500">{stat.label}</p><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${statTones[stat.tone].classes}`}><StatIcon icon={statTones[stat.tone].icon} /></span></div>
+              <p className="text-2xl font-bold tracking-tight text-slate-800">{stat.value}</p>
+              <p className="mt-1.5 text-[10px] text-slate-400">{stat.change}</p>
+            </div>
           </article>
         ))}
       </section>
@@ -423,21 +563,17 @@ export default function AdminResourcePage({
                   <tr key={`${row[editableColumns[0]]}-${index}`} className="transition hover:bg-slate-50/70">
                     {config.columns.map((column) => {
                       const value = row[column] || '—'
-                      const linkedClass = classesData.find((classRecord) => classRecord.name === value)
-                      const teacher = resourceKey === 'teachers' && column === 'Teacher'
-                        ? teachersData.find((record) => record.name === value)
-                        : undefined
-                      const student = resourceKey === 'students' && column === 'Student'
-                        ? studentsData.find((record) => record.name === value)
-                        : undefined
+                      const linkedClass = classes.find((classRecord) => classRecord.name === value)
+                      const teacherDetails = findTeacherProfile(value, classes)
+                      const studentProfile = findStudentProfile(value, students, classes)
                       return (
                         <td key={column} className="whitespace-nowrap px-5 py-4 text-xs text-slate-600">
                           {column.toLowerCase() === 'status'
                             ? <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${statusClass(row[column] ?? '')}`}>{row[column]}</span>
-                            : student
-                              ? <button type="button" onClick={() => setSelectedStudent(student)} className="cursor-pointer font-semibold text-slate-800 transition hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-500">{value}</button>
-                            : teacher
-                              ? <button type="button" onClick={() => setSelectedTeacher(teacher)} className="cursor-pointer font-semibold text-slate-800 transition hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-500">{value}</button>
+                            : studentProfile
+                              ? <button type="button" onClick={(event) => { event.stopPropagation(); setSelectedStudent(studentProfile) }} className="cursor-pointer font-semibold text-slate-800 transition hover:text-blue-400 hover:underline focus-visible:outline-2 focus-visible:outline-blue-500">{value}</button>
+                            : teacherDetails
+                              ? <button type="button" onClick={(event) => { event.stopPropagation(); setSelectedTeacher(teacherDetails) }} className="cursor-pointer font-semibold text-slate-800 transition hover:text-blue-400 hover:underline focus-visible:outline-2 focus-visible:outline-blue-500">{value}</button>
                             : linkedClass
                               ? <Link to={`/admin/education/classes/${linkedClass.id}`} className="font-semibold text-blue-700 hover:text-blue-800 hover:underline">{value}</Link>
                               : <span className={column === editableColumns[0] ? 'font-semibold text-slate-800' : ''}>{value}</span>}
@@ -467,9 +603,13 @@ export default function AdminResourcePage({
               {editableColumns.map((column) => (
                 <label key={column} className="grid gap-1.5 text-xs font-semibold text-slate-600">
                   {column}
-                  {column.toLowerCase() === 'status'
-                    ? <select required value={formValues[column] ?? ''} onChange={(event) => setFormValues((values) => ({ ...values, [column]: event.target.value }))} className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 outline-none focus:border-blue-500"><option value="">Select status</option>{['Active', 'Pending', 'Completed', 'Scheduled', 'Published', 'Paid', 'Draft'].map((status) => <option key={status}>{status}</option>)}</select>
-                    : <input required={column === editableColumns[0]} value={formValues[column] ?? ''} onChange={(event) => setFormValues((values) => ({ ...values, [column]: event.target.value }))} className="h-10 rounded-lg border border-slate-200 px-3 text-sm font-normal text-slate-700 outline-none focus:border-blue-500" />}
+                  {resourceKey === 'students' && column === 'Class'
+                    ? <select value={formValues.Class ?? ''} onChange={(event) => setFormValues((values) => ({ ...values, Class: event.target.value }))} className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 outline-none focus:border-blue-500"><option value="">Unassigned</option>{classes.map((classRecord) => <option key={classRecord.id} value={classRecord.name}>{classRecord.name}</option>)}</select>
+                    : resourceKey === 'classes' && column === 'Class Teacher'
+                      ? <select required value={formValues[column] ?? ''} onChange={(event) => setFormValues((values) => ({ ...values, [column]: event.target.value }))} className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 outline-none focus:border-blue-500"><option value="">Select teacher</option>{teachersData.map((teacher) => <option key={teacher.employeeId} value={teacher.name}>{teacher.name}</option>)}</select>
+                    : column.toLowerCase() === 'status'
+                      ? <select required value={formValues[column] ?? ''} onChange={(event) => setFormValues((values) => ({ ...values, [column]: event.target.value }))} className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 outline-none focus:border-blue-500"><option value="">Select status</option>{(resourceKey === 'students' || resourceKey === 'classes' ? ['Active', 'Pending'] : ['Active', 'Pending', 'Completed', 'Scheduled', 'Published', 'Paid', 'Draft']).map((status) => <option key={status}>{status}</option>)}</select>
+                      : <input required={column === editableColumns[0]} value={formValues[column] ?? ''} onChange={(event) => setFormValues((values) => ({ ...values, [column]: event.target.value }))} className="h-10 rounded-lg border border-slate-200 px-3 text-sm font-normal text-slate-700 outline-none focus:border-blue-500" />}
                 </label>
               ))}
             </div>
@@ -484,18 +624,18 @@ export default function AdminResourcePage({
         onCancel={() => setDeleteTarget(null)}
         onConfirm={confirmDelete}
       />
+      {selectedStudent && (
+        <StudentDetailsModal
+          student={selectedStudent}
+          classRecord={selectedStudentClass}
+          onClose={() => setSelectedStudent(null)}
+          onTeacherClick={(teacher) => setSelectedTeacher(findTeacherProfile(teacher.name, classes) ?? teacher)}
+        />
+      )}
       {selectedTeacher && (
         <TeacherDetailsModal
           teacher={selectedTeacher}
           onClose={() => setSelectedTeacher(null)}
-          onEdit={editSelectedTeacher}
-        />
-      )}
-      {selectedStudent && (
-        <StudentDetailsModal
-          student={selectedStudent}
-          onClose={() => setSelectedStudent(null)}
-          onEdit={editSelectedStudent}
         />
       )}
       {toast && (

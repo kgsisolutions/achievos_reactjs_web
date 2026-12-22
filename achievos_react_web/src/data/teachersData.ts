@@ -1,5 +1,6 @@
 export type TeacherRecord = {
   name: string
+  employeeId: string
   profilePic: string
   department: string
   email: string
@@ -16,6 +17,7 @@ export type TeacherRecord = {
 export const teachersData: TeacherRecord[] = [
   {
     name: 'Olivia Brown',
+    employeeId: 'EMP-1042',
     profilePic: '',
     department: 'Computer Science',
     email: 'olivia.brown@achievos.edu',
@@ -30,6 +32,7 @@ export const teachersData: TeacherRecord[] = [
   },
   {
     name: 'Noah Wilson',
+    employeeId: 'EMP-1031',
     profilePic: '',
     department: 'Engineering',
     email: 'noah.wilson@achievos.edu',
@@ -44,6 +47,7 @@ export const teachersData: TeacherRecord[] = [
   },
   {
     name: 'Emma Davis',
+    employeeId: 'EMP-1068',
     profilePic: '',
     department: 'Business & Commerce',
     email: 'emma.davis@achievos.edu',

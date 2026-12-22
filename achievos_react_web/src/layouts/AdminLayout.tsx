@@ -13,15 +13,19 @@ import {
   LifeBuoy,
   LayoutDashboard,
   LogOut,
+  Moon,
   PanelLeft,
   PanelLeftClose,
   Search,
+  Sun,
   Users,
   UserRound,
   Wallet,
 } from 'lucide-react'
 import { useAuth } from '../app/providers/AuthProvider'
+import { AdminAcademicDataProvider } from '../app/providers/AdminAcademicDataProvider'
 import { classesData } from '../data/classesData'
+import PortalBrand from '../components/common/PortalBrand'
 import './AdminLayout.css'
 
 const educationLinks = [
@@ -135,6 +139,13 @@ export default function AdminLayout() {
   const [notifications, setNotifications] = useState(initialNotifications)
   const [searchTerm, setSearchTerm] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
+  const [night, setNight] = useState(() => {
+    try {
+      return localStorage.getItem('sim-erp-admin-night') === 'true'
+    } catch {
+      return false
+    }
+  })
   const { user, logout } = useAuth()
   const pageTitle = pageTitles[location.pathname] ?? (location.pathname.startsWith('/admin/education/classes/') ? 'Class Details' : 'Admin Portal')
   const educationActive = location.pathname.startsWith('/admin/education')
@@ -142,6 +153,14 @@ export default function AdminLayout() {
   const searchResults = searchTerm.trim()
     ? searchablePages.filter((page) => `${page.label} ${page.keywords}`.toLowerCase().includes(searchTerm.trim().toLowerCase())).slice(0, 7)
     : []
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('sim-erp-admin-night', String(night))
+    } catch {
+      // Theme selection still works for the current session when storage is unavailable.
+    }
+  }, [night])
 
   useEffect(() => {
     if (!profileMenuOpen) return
@@ -181,13 +200,13 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="admin-layout min-h-screen bg-[#F4F6FA] text-slate-800">
+    <AdminAcademicDataProvider>
+    <div className={`admin-layout ${night ? 'admin-layout--dark ui-shell--dark' : ''} min-h-screen bg-[#f5f6f8] text-slate-800`}>
       {sidebarOpen && <button className="admin-mobile-overlay" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} />}
       <aside className={`admin-sidebar ${sidebarOpen ? 'admin-sidebar-visible' : 'admin-sidebar-hidden'}`}>
         <div className="admin-brand">
           <Link to="/admin/dashboard" className="admin-brand-link" onClick={closeSidebarOnMobile}>
-            <span className="admin-brand-mark">A</span>
-            <span className="admin-brand-copy"><strong>Achievos</strong><small>ADMIN PORTAL</small></span>
+            <PortalBrand portalLabel="ADMIN PORTAL" interactive={false} />
           </Link>
         </div>
 
@@ -305,6 +324,9 @@ export default function AdminLayout() {
             <div className="admin-topbar-page-title"><p>Admin Portal</p><h1>{pageTitle}</h1></div>
           </div>
           <div className="admin-topbar-actions">
+            <button type="button" aria-label={night ? 'Switch to day mode' : 'Switch to night mode'} aria-pressed={night} title={night ? 'Switch to day mode' : 'Switch to night mode'} className="admin-icon-button admin-theme-toggle" onClick={() => setNight((value) => !value)}>
+              {night ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
             <button type="button" aria-label="Open notifications" aria-expanded={notificationsOpen} className="admin-icon-button" onClick={() => setNotificationsOpen(true)}>
               <Bell size={19} />{unreadCount > 0 && <span className="admin-bell-badge">{unreadCount}</span>}
             </button>
@@ -353,5 +375,6 @@ export default function AdminLayout() {
         <Link to="/admin/notifications" className="admin-drawer-view-all" onClick={() => setNotificationsOpen(false)}>View all notifications <ChevronRight size={15} /></Link>
       </aside>
     </div>
+    </AdminAcademicDataProvider>
   )
 }

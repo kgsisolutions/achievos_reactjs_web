@@ -229,10 +229,10 @@ function CampusCalendar() {
           </div>
           <div className="mb-1 grid grid-cols-7">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
-              <span key={day} className="py-2 text-center text-[10px] font-bold uppercase tracking-wide text-slate-400">{day}</span>
+              <span key={day} className="py-1 text-center text-[10px] font-bold uppercase tracking-wide text-slate-400">{day}</span>
             ))}
           </div>
-          <div className="grid grid-cols-7 gap-1.5">
+          <div className="grid grid-cols-7 gap-1">
             {dates.map((date) => {
               const isSelected = date.toDateString() === selectedDate.toDateString()
               const isToday = date.toDateString() === today.toDateString()
@@ -249,9 +249,9 @@ function CampusCalendar() {
                   aria-label={`${formatLongDate(date)}${holiday ? `, ${holiday.name}` : ''}`}
                   aria-pressed={isSelected}
                   onClick={() => selectDate(date)}
-                  className={`relative flex min-h-[59px] flex-col items-center justify-between rounded-lg border p-1.5 transition sm:min-h-[68px] ${isSelected ? 'border-blue-600 bg-blue-600 text-white shadow-sm' : holiday ? holidayTone : 'border-transparent bg-slate-50 text-slate-700 hover:border-blue-200 hover:bg-blue-50'} ${isInMonth ? '' : 'opacity-40'}`}
+                  className={`relative flex min-h-[44px] flex-col items-center justify-between rounded-lg border p-1 transition sm:min-h-[48px] ${isSelected ? 'border-blue-600 bg-blue-600 text-white shadow-sm' : holiday ? holidayTone : 'border-transparent bg-slate-50 text-slate-700 hover:border-blue-200 hover:bg-blue-50'}`}
                 >
-                  <span className={`text-xs font-semibold ${!isSelected && isToday ? 'grid h-5 w-5 place-items-center rounded-full bg-blue-100 text-blue-700' : ''}`}>{date.getDate()}</span>
+                  <span className={`text-xs font-semibold ${!isInMonth ? 'text-slate-400' : isSelected ? 'text-white' : 'text-slate-700'} ${!isSelected && isToday ? 'grid h-5 w-5 place-items-center rounded-full bg-blue-100 text-blue-700' : ''}`}>{date.getDate()}</span>
                   {holiday && <span className={`absolute right-1 top-1 grid h-3.5 w-3.5 place-items-center rounded text-[8px] font-bold ${holiday.tone === 'red' ? 'bg-rose-200 text-rose-800' : 'bg-amber-200 text-amber-800'}`}>H</span>}
                   <span className="flex h-2 items-center gap-1">
                     {activities.slice(0, 3).map((activity, index) => <span key={`${activity.category}-${index}`} title={`${activity.category}: ${activity.title}`} className={`h-1.5 w-1.5 rounded-full ${activityStyles[activity.category].dot}`} />)}
