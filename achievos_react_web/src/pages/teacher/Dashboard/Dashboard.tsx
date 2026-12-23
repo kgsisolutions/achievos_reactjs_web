@@ -292,7 +292,7 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
         ))}
       </section>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 292px', gap: 22, alignItems: 'start' }}>
+      <div className="teacher-super-dashboard-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(280px, .85fr)', gap: 18, alignItems: 'start' }}>
         <main>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', borderBottom: `1px solid ${pageBorder}`, marginBottom: 18, paddingBottom: 10 }}>
             <h2 style={{ margin: 0, color: pageInk, fontSize: 23, fontWeight: 600 }}>Published Classes <span style={{ color: pageMuted, fontWeight: 500 }}>(4)</span></h2>
@@ -558,8 +558,8 @@ export default function Dashboard() {
   const currentLabel = navItems.find((item) => item.id === section)?.label ?? 'Dashboard'
 
   return (
-    <div style={{ minHeight: '100vh', background: night ? '#0d1424' : c.canvas, color: night ? '#edf2ff' : c.ink, fontFamily: 'Arial, sans-serif', display: 'flex' }}>
-      <aside style={{ width: 224, flex: '0 0 224px', height: '100vh', background: c.navy, color: '#fff', position: 'fixed', inset: '0 auto 0 0', zIndex: 30, overflowY: 'auto', overscrollBehavior: 'contain' }}>
+    <div className="teacher-super-design" data-night={night ? 'true' : 'false'} style={{ minHeight: '100vh', background: night ? '#071120' : '#f3f5f8', color: night ? '#edf2ff' : c.ink, fontFamily: 'Inter, Arial, sans-serif', display: 'flex' }}>
+      <aside style={{ width: 264, flex: '0 0 264px', height: '100vh', background: night ? '#0b1f44' : '#002147', color: '#fff', position: 'fixed', inset: '0 auto 0 0', zIndex: 30, overflowY: 'auto', overscrollBehavior: 'contain' }}>
         <div style={{ minHeight: 82, display: 'flex', alignItems: 'center', padding: '0 18px', borderBottom: '1px solid rgba(255,255,255,.09)' }}><Logo /></div>
         <div style={{ padding: '20px 20px 8px', color: '#7f899d', fontSize: 9, letterSpacing: 2 }}>WORKSPACE</div>
         <nav style={{ padding: '4px 12px' }}>
@@ -568,7 +568,7 @@ export default function Dashboard() {
               type="button"
               key={item.id}
               onClick={() => navigate(item.id)}
-              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, border: 0, borderLeft: section === item.id ? `4px solid #d59b48` : '4px solid transparent', borderRadius: 5, marginBottom: 3, padding: '13px 13px', background: section === item.id ? '#3157d5' : 'transparent', color: section === item.id ? '#fff' : '#b3bccd', textAlign: 'left', cursor: 'pointer', fontSize: 14, fontWeight: section === item.id ? 800 : 500, boxShadow: section === item.id ? '0 6px 18px rgba(49,87,213,.38)' : 'none' }}
+              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, border: 0, borderLeft: section === item.id ? '4px solid #d4af37' : '4px solid transparent', borderRadius: 8, marginBottom: 3, padding: '13px 13px', background: section === item.id ? (night ? '#2e5aac' : '#002147') : 'transparent', color: section === item.id ? '#fff' : '#b3bccd', textAlign: 'left', cursor: 'pointer', fontSize: 14, fontWeight: section === item.id ? 800 : 500, boxShadow: section === item.id ? (night ? '0 8px 20px rgba(46,90,172,.35)' : '0 7px 18px rgba(0,33,71,.32)') : 'none' }}
             >
               <span style={{ width: 18, textAlign: 'center', color: section === item.id ? '#fff' : '#8791a5' }}>{item.icon}</span>{item.label}
             </button>
@@ -576,8 +576,8 @@ export default function Dashboard() {
         </nav>
       </aside>
 
-      <div style={{ marginLeft: 224, width: 'calc(100% - 224px)', minHeight: '100vh' }}>
-        <header style={{ height: 82, background: night ? '#111827' : 'rgba(255,255,255,.97)', color: night ? '#edf2ff' : c.ink, borderBottom: `1px solid ${night ? '#293650' : c.border}`, display: 'flex', alignItems: 'center', gap: 14, padding: '0 30px', position: 'sticky', top: 0, zIndex: 20 }}>
+      <div style={{ marginLeft: 264, width: 'calc(100% - 264px)', minHeight: '100vh' }}>
+        <header style={{ height: 78, background: night ? '#071120' : 'rgba(255,255,255,.97)', color: night ? '#edf2ff' : c.ink, borderBottom: `1px solid ${night ? '#294879' : c.border}`, display: 'flex', alignItems: 'center', gap: 14, padding: '0 30px', position: 'sticky', top: 0, zIndex: 20 }}>
           <button type="button" onClick={() => setMobileMenu((open) => !open)} style={{ display: 'none', border: 0, background: 'transparent', fontSize: 22 }}>☰</button>
           <input
             value={searchQuery}
@@ -601,7 +601,7 @@ export default function Dashboard() {
             <button type="button" onClick={handleLogout} title="Sign out" style={{ height: 36, border: `1px solid ${night ? '#6a4050' : c.border}`, borderRadius: 7, background: night ? '#281d31' : '#fff', color: night ? '#ff8795' : c.red, padding: '0 13px', fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', marginLeft: 10, flexShrink: 0 }}>Sign out</button>
           </div>
         </header>
-        <main style={{ padding: '24px 30px 40px' }}>
+        <main style={{ padding: '30px 34px 44px', background: night ? '#071120' : '#f3f5f8' }}>
           {section === 'dashboard' ? content : (
             <div style={{ maxWidth: 1460, margin: '0 auto' }}>
               <h1 style={{ margin: '0 0 6px', color: night ? '#edf2ff' : c.ink, fontSize: 30, fontWeight: 500 }}>{currentLabel}</h1>

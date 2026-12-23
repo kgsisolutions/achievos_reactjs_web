@@ -3261,3 +3261,145 @@
   border-color: #28508f;
   color: #e6edf7;
 }
+
+/* Teacher portal: Super Admin shell/module visual system.
+   Text and labels are intentionally inherited unchanged. */
+.teacher-super-design {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.teacher-super-design > aside {
+  width: 264px !important;
+  flex-basis: 264px !important;
+  border-right: 1px solid rgba(255,255,255,.08) !important;
+  box-shadow: 8px 0 24px rgba(15,23,42,.14) !important;
+}
+
+.teacher-super-design > div {
+  margin-left: 264px !important;
+  width: calc(100% - 264px) !important;
+}
+
+.teacher-super-design > div > header {
+  height: 78px !important;
+  box-shadow: 0 1px 0 rgba(31,41,55,.08) !important;
+}
+
+.teacher-super-design[data-night="false"] > aside {
+  background: #002147 !important;
+}
+
+.teacher-super-design[data-night="true"] > aside {
+  background: #0b1f44 !important;
+  border-right-color: #173367 !important;
+}
+
+.teacher-super-design[data-night="false"] > div > header {
+  background: rgba(255,255,255,.97) !important;
+  border-bottom-color: #dde3ed !important;
+}
+
+.teacher-super-design[data-night="true"] > div > header {
+  background: rgba(7,17,32,.96) !important;
+  border-bottom-color: #294879 !important;
+  backdrop-filter: blur(14px);
+}
+
+.teacher-super-design[data-night="false"] > div > main {
+  background: #f3f5f8 !important;
+}
+
+.teacher-super-design[data-night="true"] > div > main {
+  background: #071120 !important;
+}
+
+/* Super Admin exact shell proportions for Teacher (visual tokens only). */
+.teacher-super-design[data-night="false"] {
+  background: #f3f5f8 !important;
+}
+
+.teacher-super-design[data-night="false"] > div > main {
+  background: #f3f5f8 !important;
+  padding: 30px 34px 44px !important;
+}
+
+.teacher-super-design[data-night="false"] > div > header {
+  height: 78px !important;
+  background: rgba(255,255,255,.97) !important;
+  border-bottom: 1px solid #dde3ec !important;
+  box-shadow: 0 1px 0 rgba(31,41,55,.04) !important;
+}
+
+.teacher-super-design[data-night="false"] > aside {
+  background: #002147 !important;
+  border-right: 0 !important;
+  box-shadow: 8px 0 24px rgba(15,23,42,.08) !important;
+}
+
+.teacher-super-design[data-night="true"] > div > main {
+  padding: 30px 34px 44px !important;
+}
+
+.teacher-super-design[data-night="true"] > aside {
+  background: #0b1f44 !important;
+}
+
+.teacher-super-design[data-night="true"] > div > header {
+  height: 78px !important;
+  background: rgba(7,17,32,.96) !important;
+  border-bottom: 1px solid #294879 !important;
+}
+
+/* Teacher dashboard structure: match Super Admin's separated card composition. */
+.teacher-super-design [style*="grid-template-columns: minmax(0, 1fr) 292px"] {
+  grid-template-columns: minmax(0, 2fr) minmax(280px, .85fr) !important;
+  gap: 18px !important;
+  align-items: start !important;
+}
+
+.teacher-super-design [style*="gridTemplateColumns"] {
+  /* Inline styles are handled explicitly in the dashboard component. */
+}
+
+.teacher-super-design [style*="repeat(4, minmax(150px, 1fr))"] {
+  gap: 14px !important;
+}
+
+.teacher-super-design[data-night="false"] [style*="border: 2px solid"] {
+  border-width: 1px !important;
+  border-radius: 12px !important;
+  box-shadow: 0 3px 14px rgba(31,42,68,.045) !important;
+}
+
+.teacher-super-design[data-night="false"] [style*="borderRadius: 5"] {
+  border-radius: 12px !important;
+}
+
+.teacher-super-design aside nav button {
+  min-height: 42px;
+  font-family: Inter, Arial, sans-serif !important;
+  transition: background-color .16s ease, color .16s ease, box-shadow .16s ease, transform .16s ease !important;
+}
+
+.teacher-super-design aside nav button:hover {
+  background: rgba(255,255,255,.09) !important;
+  color: #fff !important;
+  transform: translateX(2px);
+}
+
+.teacher-super-design aside nav button:focus-visible {
+  outline: 2px solid #d4af37;
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .teacher-super-design > aside {
+    width: 224px !important;
+    flex-basis: 224px !important;
+  }
+  .teacher-super-design > div {
+    margin-left: 224px !important;
+    width: calc(100% - 224px) !important;
+  }
+}
