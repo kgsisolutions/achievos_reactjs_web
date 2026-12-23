@@ -24,6 +24,9 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../app/providers/AuthProvider'
 import { AdminAcademicDataProvider } from '../app/providers/AdminAcademicDataProvider'
+import { DegreeDataProvider } from '../app/providers/DegreeDataProvider'
+import { SubjectDataProvider } from '../app/providers/SubjectDataProvider'
+import { TopicDataProvider } from '../app/providers/TopicDataProvider'
 import { classesData } from '../data/classesData'
 import PortalBrand from '../components/common/PortalBrand'
 import './AdminLayout.css'
@@ -147,7 +150,20 @@ export default function AdminLayout() {
     }
   })
   const { user, logout } = useAuth()
-  const pageTitle = pageTitles[location.pathname] ?? (location.pathname.startsWith('/admin/education/classes/') ? 'Class Details' : 'Admin Portal')
+  const pageTitle = pageTitles[location.pathname]
+    ?? (location.pathname.startsWith('/admin/education/classes/')
+      ? 'Class Details'
+      : location.pathname.startsWith('/admin/education/degrees/')
+        ? 'Degree Details'
+        : location.pathname.startsWith('/admin/education/education-types/')
+          ? 'Education Type Details'
+          : location.pathname.startsWith('/admin/education/subjects/')
+            ? 'Subject Details'
+            : location.pathname.startsWith('/admin/education/topics/')
+              ? 'Topic Details'
+          : location.pathname.startsWith('/admin/education/academic-years/')
+            ? 'Academic Performance'
+          : 'Admin Portal')
   const educationActive = location.pathname.startsWith('/admin/education')
   const unreadCount = notifications.filter((notification) => !notification.read).length
   const searchResults = searchTerm.trim()
@@ -201,6 +217,9 @@ export default function AdminLayout() {
 
   return (
     <AdminAcademicDataProvider>
+    <DegreeDataProvider>
+    <SubjectDataProvider>
+    <TopicDataProvider>
     <div className={`admin-layout ${night ? 'admin-layout--dark ui-shell--dark' : ''} min-h-screen bg-[#f5f6f8] text-slate-800`}>
       {sidebarOpen && <button className="admin-mobile-overlay" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} />}
       <aside className={`admin-sidebar ${sidebarOpen ? 'admin-sidebar-visible' : 'admin-sidebar-hidden'}`}>
@@ -375,6 +394,9 @@ export default function AdminLayout() {
         <Link to="/admin/notifications" className="admin-drawer-view-all" onClick={() => setNotificationsOpen(false)}>View all notifications <ChevronRight size={15} /></Link>
       </aside>
     </div>
+    </TopicDataProvider>
+    </SubjectDataProvider>
+    </DegreeDataProvider>
     </AdminAcademicDataProvider>
   )
 }

@@ -26,10 +26,14 @@ import AdminEducationOverview from '../pages/admin/Education/Education'
 import AcademicYears from '../pages/admin/Education/AcademicYears'
 import Classes from '../pages/admin/Education/Classes'
 import Degrees from '../pages/admin/Education/Degrees'
+import DegreeDetails from '../pages/admin/Education/DegreeDetails'
 import EducationTypes from '../pages/admin/Education/EducationTypes'
+import EducationTypeDetails from '../pages/admin/Education/EducationTypeDetails'
 import Streams from '../pages/admin/Education/Streams'
 import Subjects from '../pages/admin/Education/Subjects'
+import SubjectDetails from '../pages/admin/Education/SubjectDetails'
 import Topics from '../pages/admin/Education/Topics'
+import TopicDetails from '../pages/admin/Education/TopicDetails'
 import EnrollmentList from '../pages/admin/Enrollments/EnrollmentList'
 import ExamList from '../pages/admin/Examinations/ExamList'
 import ExamDetails from '../pages/admin/Examinations/ExamDetails'
@@ -109,13 +113,18 @@ export default function AppRoutes() {
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="education" element={<AdminEducationOverview />} />
           <Route path="education/academic-years" element={<AcademicYears />} />
+          <Route path="education/academic-years/:academicYear" element={<AcademicYears />} />
           <Route path="education/classes" element={<Classes />} />
           <Route path="education/classes/:classId" element={<ClassDetails />} />
           <Route path="education/degrees" element={<Degrees />} />
+          <Route path="education/degrees/:degreeId" element={<DegreeDetails />} />
           <Route path="education/education-types" element={<EducationTypes />} />
+          <Route path="education/education-types/:educationTypeId" element={<EducationTypeDetails />} />
           <Route path="education/streams" element={<Streams />} />
           <Route path="education/subjects" element={<Subjects />} />
+          <Route path="education/subjects/:subjectId" element={<SubjectDetails />} />
           <Route path="education/topics" element={<Topics />} />
+          <Route path="education/topics/:topicId" element={<TopicDetails />} />
           <Route path="enrollments" element={<EnrollmentList />} />
           <Route path="examinations" element={<ExamList />} />
           <Route path="examinations/details" element={<ExamDetails />} />

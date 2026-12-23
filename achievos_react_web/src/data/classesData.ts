@@ -14,6 +14,7 @@ export type ClassRecord = {
   id: string
   name: string
   level: string
+  capacity?: number
   teacherId?: string
   classTeacher: string
   classLeader: string
@@ -51,6 +52,7 @@ export const classesData: ClassRecord[] = [
     id: 'class-10-a',
     name: 'Class 10 - A',
     level: 'Senior',
+    capacity: 40,
     teacherId: 'EMP-1042',
     classTeacher: 'Olivia Brown',
     classLeader: 'Aarav Sharma',
@@ -76,6 +78,7 @@ export const classesData: ClassRecord[] = [
     id: 'class-9-b',
     name: 'Class 9 - B',
     level: 'Junior',
+    capacity: 40,
     teacherId: 'EMP-1031',
     classTeacher: 'Noah Wilson',
     classLeader: 'Maya Chen',
@@ -99,6 +102,7 @@ export const classesData: ClassRecord[] = [
     id: 'class-11-c',
     name: 'Class 11 - C',
     level: 'Senior',
+    capacity: 40,
     teacherId: 'EMP-1068',
     classTeacher: 'Emma Davis',
     classLeader: 'Rohan Patel',
