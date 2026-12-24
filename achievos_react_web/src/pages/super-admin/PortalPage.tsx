@@ -31,7 +31,7 @@ type ModuleConfig = {
 }
 
 const configs: Record<PortalModule, ModuleConfig> = {
-  users: { title: 'User management', eyebrow: 'Directory', description: 'Manage portal accounts, access status, and organisation assignments.', action: 'Invite user', stats: [['Total users', '24,892', 'Across all organisations'], ['Active today', '8,412', '+12.4% this month'], ['Pending invites', '184', 'Needs action'], ['Suspended', '46', '0.2% of accounts']], headers: ['Name', 'Email', 'Organisation', 'Role', 'Status'], rows: [{Name:'Aarav Sharma',Email:'aarav@northstar.edu',Organisation:'Northstar University',Role:'Administrator',Status:'Active'}, {Name:'Maya Patel',Email:'maya@lakeside.edu',Organisation:'Lakeside College',Role:'Faculty',Status:'Active'}, {Name:'Daniel Kim',Email:'daniel@meridian.edu',Organisation:'Meridian Institute',Role:'Student',Status:'Active'}, {Name:'Sara Wilson',Email:'sara@northstar.edu',Organisation:'Northstar University',Role:'Staff',Status:'Invited'}], bars: [['Northstar',88,'8.9k'],['Lakeside',72,'5.4k'],['Meridian',61,'4.2k']] },
+  users: { title: 'User management', eyebrow: 'Directory', description: 'Manage portal accounts, access status, and organisation assignments.', action: 'Invite user', stats: [['Total users', '24,892', 'Across all organisations'], ['Active today', '8,412', '+12.4% this month'], ['Pending invites', '184', 'Needs action'], ['Suspended', '46', '0.2% of accounts']], headers: ['Name', 'Email', 'Organisation', 'Role', 'Status'], rows: [{Name:'Aarav Sharma',Email:'aarav@northstar.edu',Organisation:'Northstar University',Role:'Administrator',Status:'Active'}, {Name:'Maya Patel',Email:'maya@lakeside.edu',Organisation:'Lakeside College',Role:'Faculty',Status:'Active'}, {Name:'Daniel Kim',Email:'daniel@meridian.edu',Organisation:'Meridian Institute',Role:'Student',Status:'Active'}, {Name:'Sara Wilson',Email:'sara@northstar.edu',Organisation:'Northstar University',Role:'Staff',Status:'Invited'}, {Name:'Leo Martin',Email:'leo@westbridge.edu',Organisation:'Westbridge Academy',Role:'Student',Status:'Suspended'}], bars: [['Northstar',88,'8.9k'],['Lakeside',72,'5.4k'],['Meridian',61,'4.2k']] },
   roles: { title: 'Roles & permissions', eyebrow: 'Access control', description: 'Define reusable roles and control feature-level access across the platform.', action: 'Create role', stats: [['Roles', '18', '3 custom roles'], ['Assignments', '6,214', 'Active assignments'], ['Protected roles', '4', 'Cannot be deleted'], ['Permission sets', '42', 'Policy groups']], headers: ['Role', 'Type', 'Members', 'Permissions', 'Status'], rows: [{Role:'Super administrator',Type:'System',Members:'8',Permissions:'Full access',Status:'Protected'}, {Role:'Organisation admin',Type:'Custom',Members:'76',Permissions:'Organisation',Status:'Active'}, {Role:'Faculty',Type:'Standard',Members:'1,842',Permissions:'Academic',Status:'Active'}, {Role:'Student',Type:'Standard',Members:'18,420',Permissions:'Student',Status:'Active'}], bars: [['Admins',92,'76'],['Faculty',78,'1.8k'],['Students',65,'18.4k']] },
   permissions: { title: 'Permissions', eyebrow: 'Security', description: 'Review capabilities granted to roles and organisation administrators.', action: 'New permission', stats: [['Permissions', '42', 'Across 8 modules'], ['High-risk', '7', 'Requires review'], ['Groups', '12', 'Policy groups'], ['Overrides', '23', 'Organisation-level']], headers: ['Permission', 'Module', 'Risk', 'Assigned roles', 'Status'], rows: [{Permission:'Manage organisations',Module:'Organisations',Risk:'High', 'Assigned roles':'2',Status:'Active'}, {Permission:'Publish examinations',Module:'Examinations',Risk:'High','Assigned roles':'5',Status:'Active'}, {Permission:'View financial reports',Module:'Finance',Risk:'Medium','Assigned roles':'8',Status:'Active'}, {Permission:'Manage notifications',Module:'System',Risk:'Low','Assigned roles':'11',Status:'Active'}], bars: [['Academic',84,'16'],['Finance',70,'8'],['System',52,'18']] },
   enrollments: { title: 'Enrollments', eyebrow: 'Student lifecycle', description: 'Monitor enrolment pipelines, cohorts, and application progress.', action: 'Create enrollment', stats: [['Active enrollments', '142,736', '+8.2% this year'], ['Applications', '18,420', 'This admission cycle'], ['Waiting list', '2,184', 'Across 14 programs'], ['Completion', '91.4%', '+2.1% YoY']], headers: ['Student', 'Program', 'Organisation', 'Date', 'Status'], rows: [{Student:'Aarav Sharma',Program:'Computer Science',Organisation:'Northstar University',Date:'18 Jun 2026',Status:'Enrolled'}, {Student:'Maya Patel',Program:'Business Analytics',Organisation:'Lakeside College',Date:'16 Jun 2026',Status:'Approved'}, {Student:'Daniel Kim',Program:'Mechanical Engineering',Organisation:'Meridian Institute',Date:'12 Jun 2026',Status:'Pending'}, {Student:'Sara Wilson',Program:'Health Sciences',Organisation:'Northstar University',Date:'10 Jun 2026',Status:'Enrolled'}], bars: [['Science',86,'42k'],['Business',74,'31k'],['Engineering',68,'28k']] },
@@ -51,6 +51,9 @@ export default function SuperAdminPortalPage({ module }: { module: PortalModule 
   const [notice, setNotice] = useState('')
   const [draft, setDraft] = useState<PortalRow>({})
   const [editingRowKey, setEditingRowKey] = useState<string | null>(null)
+  const [deleteRow, setDeleteRow] = useState<PortalRow | null>(null)
+  const [summaryFilter, setSummaryFilter] = useState('all')
+  const directoryRef = useRef<HTMLDivElement>(null)
   const config = configs[module]
   const storageKey = `achievos-super-admin-${module}`
   const skipNextSave = useRef(true)
@@ -75,6 +78,8 @@ export default function SuperAdminPortalPage({ module }: { module: PortalModule 
     setDraft({})
     setCreateOpen(false)
     setEditingRowKey(null)
+    setDeleteRow(null)
+    setSummaryFilter('all')
   }, [module, config, storageKey])
 
   useEffect(() => {
@@ -97,9 +102,22 @@ export default function SuperAdminPortalPage({ module }: { module: PortalModule 
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    if (!needle) return customRows
-    return customRows.filter((row) => Object.values(row).some((value) => value.toLowerCase().includes(needle)))
-  }, [customRows, query])
+    return customRows.filter((row) => {
+      const status = (row.Status ?? '').toLowerCase()
+      const matchesSummary =
+        summaryFilter === 'all' ||
+        (summaryFilter === 'active' && status === 'active') ||
+        (summaryFilter === 'invited' && status === 'invited') ||
+        (summaryFilter === 'suspended' && status === 'suspended')
+      const matchesQuery = !needle || Object.values(row).some((value) => value.toLowerCase().includes(needle))
+      return matchesSummary && matchesQuery
+    })
+  }, [customRows, query, summaryFilter])
+
+  const applySummaryFilter = (filter: string) => {
+    setSummaryFilter(filter)
+    window.requestAnimationFrame(() => directoryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }
 
   const exportCsv = () => {
     const csvEscape = (value: string) => `"${value.replace(/"/g, '""')}"`
@@ -147,10 +165,15 @@ export default function SuperAdminPortalPage({ module }: { module: PortalModule 
   }
 
   const deleteRecord = (row: PortalRow) => {
-    const label = Object.values(row)[0] ?? 'record'
-    if (!window.confirm(`Delete "${label}"?`)) return
-    setCustomRows((current) => current.filter((item) => item !== row))
+    setDeleteRow(row)
+  }
+
+  const confirmDelete = () => {
+    if (!deleteRow) return
+    const label = Object.values(deleteRow)[0] ?? 'record'
+    setCustomRows((current) => current.filter((item) => item !== deleteRow))
     setNotice(`${label} deleted.`)
+    setDeleteRow(null)
   }
 
   const columns: Column<PortalRow>[] = config.headers.map((header) => ({
@@ -191,7 +214,14 @@ export default function SuperAdminPortalPage({ module }: { module: PortalModule 
 
       <div className="super-portal-stats">
         {config.stats.map((stat, index) => (
-          <StatCard key={stat[0]} label={stat[0]} value={stat[1]} hint={stat[2]} tone={(['blue','green','violet','amber'] as const)[index % 4]} />
+          <StatCard
+            key={stat[0]}
+            label={stat[0]}
+            value={stat[1]}
+            hint={stat[2]}
+            tone={(['blue','green','violet','amber'] as const)[index % 4]}
+            onClick={() => applySummaryFilter(module === 'users' ? (['all', 'active', 'invited', 'suspended'] as const)[index] : 'all')}
+          />
         ))}
       </div>
 
@@ -199,30 +229,40 @@ export default function SuperAdminPortalPage({ module }: { module: PortalModule 
         <Card title="Portfolio overview" subtitle="Platform distribution" className="super-portal-chart">
           <div className="super-portal-bars">
             {config.bars.map(([label, amount, meta]) => (
-              <div className="super-portal-bar" key={label}>
+              <button
+                type="button"
+                className="super-portal-bar"
+                key={label}
+                onClick={() => {
+                  setQuery(label)
+                  window.requestAnimationFrame(() => directoryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+                }}
+              >
                 <div className="super-portal-bar__label"><span>{label}</span><strong>{meta}</strong></div>
                 <div className="super-portal-bar__track"><span style={{ width: `${amount}%` }} /></div>
-              </div>
+              </button>
             ))}
           </div>
         </Card>
         <Card title="Operational health" subtitle="Live platform indicators">
           <div className="super-portal-health">
-            <div tabIndex={0}><span className="is-live" /> <strong>Services operational</strong><small>All systems healthy</small></div>
-            <div tabIndex={0}><span /> <strong>Data sync</strong><small>Updated 4 min ago</small></div>
-            <div tabIndex={0}><span /> <strong>Compliance checks</strong><small>Next audit 18 Jun</small></div>
+            <button type="button" onClick={() => setNotice('All services are operational.')}><span className="is-live" /> <strong>Services operational</strong><small>All systems healthy</small></button>
+            <button type="button" onClick={() => setNotice('Data sync status checked.')}><span /> <strong>Data sync</strong><small>Updated 4 min ago</small></button>
+            <button type="button" onClick={() => setNotice('Compliance checks are scheduled for 18 Jun.')}><span /> <strong>Compliance checks</strong><small>Next audit 18 Jun</small></button>
           </div>
         </Card>
       </div>
 
-      <Card title={`${config.title} directory`} subtitle={`${rows.length} records shown`} actions={
-        <label className="super-portal-search">
-          <span aria-hidden="true">⌕</span>
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search records" />
-        </label>
-      }>
-        <DataTable columns={columns} rows={rows} rowKey={(row) => Object.values(row)[0] ?? ''} pageSize={6} onRowClick={editRecord} />
-      </Card>
+      <div ref={directoryRef}>
+        <Card title={`${config.title} directory`} subtitle={`${rows.length} records shown`} actions={
+          <label className="super-portal-search">
+            <span aria-hidden="true">⌕</span>
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search records" />
+          </label>
+        }>
+          <DataTable columns={columns} rows={rows} rowKey={(row) => Object.values(row)[0] ?? ''} pageSize={6} onRowClick={editRecord} />
+        </Card>
+      </div>
 
       {createOpen && (
         <div className="super-portal-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCreateOpen(false) }}>
@@ -244,6 +284,28 @@ export default function SuperAdminPortalPage({ module }: { module: PortalModule 
               <Button variant="primary" type="submit">{editingRowKey ? 'Save changes' : config.action}</Button>
             </div>
           </form>
+        </div>
+      )}
+
+      {deleteRow && (
+        <div
+          className="super-portal-modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setDeleteRow(null) }}
+        >
+          <div className="super-delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-modal-title">
+            <div className="super-delete-modal__icon" aria-hidden="true">×</div>
+            <div className="super-delete-modal__copy">
+              <strong id="delete-modal-title">Delete record?</strong>
+              <span>
+                {Object.values(deleteRow)[0] ? `“${Object.values(deleteRow)[0]}” will be permanently removed.` : 'This record will be permanently removed.'}
+              </span>
+            </div>
+            <div className="super-delete-modal__actions">
+              <Button variant="secondary" onClick={() => setDeleteRow(null)}>Cancel</Button>
+              <Button variant="danger" onClick={confirmDelete}>Delete</Button>
+            </div>
+          </div>
         </div>
       )}
     </div>

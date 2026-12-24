@@ -335,6 +335,30 @@ export function addAdmin(input: Omit<Admin, 'id' | 'createdOn' | 'lastActive' | 
   return admin
 }
 
+export function updateOrganisation(id: string, changes: Partial<Omit<Organisation, 'id' | 'createdOn'>>): Organisation | null {
+  const organisation = state.organisations.find((item) => item.id === id)
+  if (!organisation) return null
+  const updated = { ...organisation, ...changes }
+  commit({ ...state, organisations: state.organisations.map((item) => item.id === id ? updated : item) })
+  return updated
+}
+
+export function deleteOrganisation(id: string) {
+  commit({ ...state, organisations: state.organisations.filter((item) => item.id !== id) })
+}
+
+export function updateAdmin(id: string, changes: Partial<Omit<Admin, 'id' | 'createdOn'>>): Admin | null {
+  const admin = state.admins.find((item) => item.id === id)
+  if (!admin) return null
+  const updated = { ...admin, ...changes }
+  commit({ ...state, admins: state.admins.map((item) => item.id === id ? updated : item) })
+  return updated
+}
+
+export function deleteAdmin(id: string) {
+  commit({ ...state, admins: state.admins.filter((item) => item.id !== id) })
+}
+
 export function addStudent(input: Omit<Student, 'id' | 'registeredOn'>): Student {
   const student: Student = { ...input, id: newId('stu'), registeredOn: iso(new Date()) }
   commit({ ...state, students: [student, ...state.students] })

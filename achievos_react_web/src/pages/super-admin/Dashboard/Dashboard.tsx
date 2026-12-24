@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Button from '../../../components/common/Button'
 import DataTable, { type Column } from '../../../components/common/DataTable'
@@ -25,9 +25,12 @@ import {
   formatINRShort,
   relativeDay,
   useSuperAdminData,
+  addOrganisation,
+  addAdmin,
   type PaymentStatus,
   type Standard,
   type Student,
+  type Scholarship,
 } from '../../../services/studentService'
 
 const PAYMENT_TONES: Record<PaymentStatus, Tone> = {
@@ -49,6 +52,42 @@ const iso = (d: Date) => d.toISOString().slice(0, 10)
 export default function SuperAdminDashboard() {
   const navigate = useNavigate()
   const { organisations, students, staff, admins, scholarships } = useSuperAdminData()
+  const [quickModal, setQuickModal] = useState<'organisation' | 'admin' | null>(null)
+  const [peopleModal, setPeopleModal] = useState<'NSDC Staff' | 'Degree Staff' | 'Inter Staff' | null>(null)
+  const [scholarshipModal, setScholarshipModal] = useState<Scholarship | null>(null)
+  const [quickOrgName, setQuickOrgName] = useState('')
+  const [orgCode, setOrgCode] = useState('')
+  const [orgCity, setOrgCity] = useState('')
+  const [adminName, setAdminName] = useState('')
+  const [adminEmail, setAdminEmail] = useState('')
+  const [adminMobile, setAdminMobile] = useState('')
+  const [adminOrgId, setAdminOrgId] = useState('')
+
+  const createQuickOrganisation = (event: FormEvent) => {
+    event.preventDefault()
+    addOrganisation({
+      name: quickOrgName,
+      code: orgCode,
+      type: 'Junior College',
+      programmes: ['Intermediate'],
+      address: '',
+      city: orgCity,
+      state: '',
+      pincode: '',
+      contactName: '',
+      contactPhone: '',
+      contactEmail: '',
+      promoCode: '',
+      status: 'Active',
+    })
+    setQuickModal(null)
+  }
+
+  const createQuickAdmin = (event: FormEvent) => {
+    event.preventDefault()
+    addAdmin({ name: adminName, email: adminEmail, mobile: adminMobile, orgId: adminOrgId })
+    setQuickModal(null)
+  }
 
   const stats = useMemo(() => {
     const today = new Date()
@@ -157,8 +196,8 @@ export default function SuperAdminDashboard() {
         description="Registrations, payments, people and scholarships across every organisation."
         actions={
           <>
-            <Button to="/super-admin/organisations/new" icon={<IconBuilding size={18} />}>Create College</Button>
-            <Button to="/super-admin/admins/new" variant="primary" icon={<IconPlus size={18} />}>Create accounts</Button>
+            <Button type="button" icon={<IconBuilding size={18} />} onClick={() => setQuickModal('organisation')}>Create College</Button>
+            <Button type="button" variant="primary" icon={<IconPlus size={18} />} onClick={() => setQuickModal('admin')}>Create accounts</Button>
           </>
         }
       />
@@ -169,15 +208,17 @@ export default function SuperAdminDashboard() {
           value={totalRegistrations.toLocaleString('en-IN')}
           icon={<IconGraduation />}
           tone="blue"
+          onClick={() => navigate('/super-admin/enrollments')}
           trend={{ direction: stats.growth >= 0 ? 'up' : 'down', text: `${Math.abs(stats.growth)}% vs previous 15 days` }}
         />
-        <StatCard label="Fees collected" value={formatINRShort(stats.paidTotal)} icon={<IconRupee />} tone="green" hint="Online payments received" />
-        <StatCard label="Pay at college due" value={stats.atCollegeCount} icon={<IconClock />} tone="amber" hint={`${formatINRShort(stats.atCollegeAmount)} pending`} />
+        <StatCard label="Fees collected" value={formatINRShort(stats.paidTotal)} icon={<IconRupee />} tone="green" hint="Online payments received" onClick={() => navigate('/super-admin/payments')} />
+        <StatCard label="Pay at college due" value={stats.atCollegeCount} icon={<IconClock />} tone="amber" hint={`${formatINRShort(stats.atCollegeAmount)} pending`} onClick={() => navigate('/super-admin/payments')} />
         <StatCard
           label="Organisations"
           value={organisations.filter((o) => o.status === 'Active').length}
           icon={<IconBuilding />}
           tone="violet"
+          onClick={() => navigate('/super-admin/organisations')}
           hint={`${organisations.filter((o) => o.status !== 'Active').length} inactive`}
         />
       </div>
@@ -280,8 +321,31 @@ export default function SuperAdminDashboard() {
             ))}
           </div>
           <div style={{ display: 'grid', gap: 14 }}>
-            {people.rows.map((r) => (
-              <div className="super-admin-people-row" key={r.label} tabIndex={0} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            {people.rows.map((r) => {
+              const openPeopleSection = () => {
+                if (r.label === 'Admins') {
+                  navigate('/super-admin/admins')
+                } else if (r.label === 'Students') {
+                  navigate('/super-admin/enrollments')
+                } else if (r.label === 'NSDC Staff' || r.label === 'Degree Staff' || r.label === 'Inter Staff') {
+                  setPeopleModal(r.label)
+                }
+              }
+              return (
+              <div
+                className="super-admin-people-row"
+                key={r.label}
+                role="button"
+                tabIndex={0}
+                onClick={openPeopleSection}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    openPeopleSection()
+                  }
+                }}
+                style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
+              >
                 <span className={`ui-stat__icon tone-${r.tone}`} style={{ width: 36, height: 36 }}>{r.icon}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span className="ui-strong" style={{ display: 'block' }}>{r.label}</span>
@@ -289,7 +353,8 @@ export default function SuperAdminDashboard() {
                 </span>
                 <span className="ui-strong ui-num" style={{ fontSize: 16 }}>{r.count.toLocaleString('en-IN')}</span>
               </div>
-            ))}
+              )
+            })}
           </div>
         </Card>
       </div>
@@ -302,7 +367,20 @@ export default function SuperAdminDashboard() {
             { label: 'Students awarded', value: scholarshipTotals.awarded, icon: <IconGraduation size={18} />, tone: 'green' as Tone },
             { label: 'Amount awarded', value: formatINRShort(scholarshipTotals.amount), icon: <IconRupee size={18} />, tone: 'amber' as Tone },
           ].map((s) => (
-            <div className="super-admin-highlight-row super-admin-scholarship-row" key={s.label} tabIndex={0} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--border)' }}>
+            <div
+              className="super-admin-highlight-row super-admin-scholarship-row"
+              key={s.label}
+              role="button"
+              tabIndex={0}
+              onClick={() => navigate('/super-admin/scholarships')}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  navigate('/super-admin/scholarships')
+                }
+              }}
+              style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--border)', cursor: 'pointer' }}
+            >
               <span className={`ui-stat__icon tone-${s.tone}`}>{s.icon}</span>
               <span>
                 <span className="ui-muted" style={{ display: 'block', fontSize: 12 }}>{s.label}</span>
@@ -325,7 +403,19 @@ export default function SuperAdminDashboard() {
             </thead>
             <tbody>
               {scholarships.map((s) => (
-                <tr className="super-admin-highlight-row super-admin-scholarship-table-row" key={s.id} tabIndex={0}>
+                <tr
+                  className="super-admin-highlight-row super-admin-scholarship-table-row is-clickable"
+                  key={s.id}
+                  tabIndex={0}
+                  role="button"
+                  onClick={() => setScholarshipModal(s)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      setScholarshipModal(s)
+                    }
+                  }}
+                >
                   <td>
                     <span className="ui-person">
                       <span className="ui-stat__icon tone-blue" style={{ width: 34, height: 34 }}><IconAward size={17} /></span>
@@ -367,18 +457,129 @@ export default function SuperAdminDashboard() {
 
         <Card title="Needs attention">
           <div style={{ display: 'grid', gap: 12 }}>
-            {attention.map((a) => (
-              <div className="super-admin-highlight-row" key={a.title} tabIndex={0} style={{ display: 'flex', gap: 12, padding: 12, borderRadius: 12, border: '1px solid var(--border)', background: 'var(--surface-2)' }}>
-                <span className={`ui-stat__icon tone-${a.tone}`} style={{ width: 36, height: 36 }}>{a.icon}</span>
-                <span>
-                  <span className="ui-strong" style={{ display: 'block' }}>{a.title}</span>
-                  <span className="ui-muted" style={{ fontSize: 13 }}>{a.text}</span>
-                </span>
-              </div>
-            ))}
+            {attention.map((a) => {
+              const openAttention = () => {
+                if (/failed payments|pay at college/i.test(a.title)) navigate('/super-admin/payments')
+                else if (/admin invite/i.test(a.title)) navigate('/super-admin/admins')
+                else if (/promo codes/i.test(a.title)) navigate('/super-admin/organisations')
+              }
+              return (
+                <div
+                  className="super-admin-highlight-row super-admin-attention-row"
+                  key={a.title}
+                  role="button"
+                  tabIndex={0}
+                  onClick={openAttention}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      openAttention()
+                    }
+                  }}
+                  style={{ display: 'flex', gap: 12, padding: 12, borderRadius: 12, border: '1px solid var(--border)', background: 'var(--surface-2)', cursor: 'pointer' }}
+                >
+                  <span className={`ui-stat__icon tone-${a.tone}`} style={{ width: 36, height: 36 }}>{a.icon}</span>
+                  <span>
+                    <span className="ui-strong" style={{ display: 'block' }}>{a.title}</span>
+                    <span className="ui-muted" style={{ fontSize: 13 }}>{a.text}</span>
+                  </span>
+                </div>
+              )
+            })}
           </div>
         </Card>
       </div>
+      {quickModal && (
+        <div className="super-portal-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setQuickModal(null) }}>
+          {quickModal === 'organisation' ? (
+            <form className="super-portal-modal" onSubmit={createQuickOrganisation}>
+              <div className="super-portal-modal__head"><div><strong>Create college</strong><span>Add a new organisation</span></div><button type="button" onClick={() => setQuickModal(null)} aria-label="Close">×</button></div>
+              <div className="super-portal-modal__fields">
+                <label><span>Organisation name</span><input required value={quickOrgName} onChange={(event) => setQuickOrgName(event.target.value)} /></label>
+                <label><span>Code</span><input required value={orgCode} onChange={(event) => setOrgCode(event.target.value.toUpperCase())} /></label>
+                <label><span>City</span><input required value={orgCity} onChange={(event) => setOrgCity(event.target.value)} /></label>
+              </div>
+              <div className="super-portal-modal__actions"><Button type="button" variant="secondary" onClick={() => setQuickModal(null)}>Cancel</Button><Button type="submit" variant="primary">Create college</Button></div>
+            </form>
+          ) : (
+            <form className="super-portal-modal" onSubmit={createQuickAdmin}>
+              <div className="super-portal-modal__head"><div><strong>Create admin account</strong><span>Add an organisation administrator</span></div><button type="button" onClick={() => setQuickModal(null)} aria-label="Close">×</button></div>
+              <div className="super-portal-modal__fields">
+                <label><span>Name</span><input required value={adminName} onChange={(event) => setAdminName(event.target.value)} /></label>
+                <label><span>Email</span><input required type="email" value={adminEmail} onChange={(event) => setAdminEmail(event.target.value)} /></label>
+                <label><span>Mobile</span><input required value={adminMobile} onChange={(event) => setAdminMobile(event.target.value)} /></label>
+                <label><span>Organisation</span><select required value={adminOrgId} onChange={(event) => setAdminOrgId(event.target.value)}><option value="">Select organisation</option>{organisations.map((organisation) => <option key={organisation.id} value={organisation.id}>{organisation.name}</option>)}</select></label>
+              </div>
+              <div className="super-portal-modal__actions"><Button type="button" variant="secondary" onClick={() => setQuickModal(null)}>Cancel</Button><Button type="submit" variant="primary">Create account</Button></div>
+            </form>
+          )}
+        </div>
+      )}
+      {peopleModal && (
+        <div className="super-portal-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setPeopleModal(null) }}>
+          <div className="super-portal-modal super-people-modal" role="dialog" aria-modal="true" aria-labelledby="people-modal-title">
+            <div className="super-portal-modal__head">
+              <div><strong id="people-modal-title">{peopleModal}</strong><span>Staff directory for this role</span></div>
+              <button type="button" onClick={() => setPeopleModal(null)} aria-label="Close">×</button>
+            </div>
+            <div className="super-people-modal__summary">
+              <span>{staff.filter((person) => person.role === peopleModal && person.status === 'Active').length} active staff</span>
+            </div>
+            <div className="super-people-modal__list">
+              {staff.filter((person) => person.role === peopleModal).map((person) => (
+                <button
+                  type="button"
+                  className="super-people-modal__person"
+                  key={person.id}
+                  onClick={() => navigate(`/super-admin/organisations/${person.orgId}`)}
+                >
+                  <span className="super-people-modal__avatar">{person.name.split(' ').map((part) => part[0]).join('').slice(0, 2)}</span>
+                  <span className="super-people-modal__identity">
+                    <strong>{person.name}</strong>
+                    <small>{person.department} · {organisations.find((organisation) => organisation.id === person.orgId)?.name ?? 'Organisation'}</small>
+                  </span>
+                  <Badge tone={person.status === 'Active' ? 'green' : 'gray'} dot>{person.status}</Badge>
+                </button>
+              ))}
+              {staff.filter((person) => person.role === peopleModal).length === 0 && (
+                <div className="super-people-modal__empty">No staff are assigned to this role.</div>
+              )}
+            </div>
+            <div className="super-portal-modal__actions">
+              <Button type="button" variant="secondary" onClick={() => setPeopleModal(null)}>Close</Button>
+            </div>
+          </div>
+        </div>
+      )}
+      {scholarshipModal && (
+        <div className="super-portal-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setScholarshipModal(null) }}>
+          <div className="super-portal-modal super-scholarship-modal" role="dialog" aria-modal="true" aria-labelledby="scholarship-modal-title">
+            <div className="super-portal-modal__head">
+              <div><strong id="scholarship-modal-title">{scholarshipModal.name}</strong><span>{STANDARD_LABELS[scholarshipModal.standard]} scholarship scheme</span></div>
+              <button type="button" onClick={() => setScholarshipModal(null)} aria-label="Close">×</button>
+            </div>
+            <div className="super-scholarship-modal__body">
+              <div className="super-scholarship-modal__status">
+                <Badge tone={scholarshipModal.status === 'Open' ? 'green' : scholarshipModal.status === 'Upcoming' ? 'blue' : 'gray'} dot>{scholarshipModal.status}</Badge>
+              </div>
+              <div className="super-scholarship-modal__grid">
+                <div><span>Amount</span><strong>{formatINR(scholarshipModal.amount)}</strong></div>
+                <div><span>Applications</span><strong>{scholarshipModal.applications.toLocaleString('en-IN')}</strong></div>
+                <div><span>Awards</span><strong>{scholarshipModal.awarded} / {scholarshipModal.slots}</strong></div>
+                <div><span>Deadline</span><strong>{formatDate(scholarshipModal.deadline)}</strong></div>
+              </div>
+              <div className="super-scholarship-modal__progress">
+                <span>Slots awarded</span>
+                <Progress value={(scholarshipModal.awarded / scholarshipModal.slots) * 100} tone={scholarshipModal.awarded >= scholarshipModal.slots ? 'green' : 'blue'} label={`${scholarshipModal.name} slots awarded`} />
+              </div>
+            </div>
+            <div className="super-portal-modal__actions">
+              <Button type="button" variant="secondary" onClick={() => setScholarshipModal(null)}>Close</Button>
+              <Button type="button" variant="primary" onClick={() => navigate('/super-admin/scholarships')}>Manage scheme</Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

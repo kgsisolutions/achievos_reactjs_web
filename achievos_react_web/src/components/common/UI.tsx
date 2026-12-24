@@ -69,12 +69,24 @@ type StatCardProps = {
   tone?: Tone
   trend?: { direction: 'up' | 'down'; text: string; good?: boolean }
   hint?: ReactNode
+  onClick?: () => void
 }
 
-export function StatCard({ label, value, icon, tone = 'blue', trend, hint }: StatCardProps) {
+export function StatCard({ label, value, icon, tone = 'blue', trend, hint, onClick }: StatCardProps) {
   const good = trend ? (trend.good ?? trend.direction === 'up') : false
   return (
-    <div className="ui-stat">
+    <div
+      className={`ui-stat${onClick ? ' ui-stat--clickable' : ''}`}
+      onClick={onClick}
+      onKeyDown={onClick ? (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          onClick()
+        }
+      } : undefined}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+    >
       <div className="ui-stat__top">
         <span className="ui-stat__label">{label}</span>
         {icon && <span className={`ui-stat__icon tone-${tone}`}>{icon}</span>}
