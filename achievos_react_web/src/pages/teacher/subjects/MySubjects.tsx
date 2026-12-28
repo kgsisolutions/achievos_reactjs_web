@@ -5,6 +5,7 @@ type SubjectTab = 'Overview' | 'Students' | 'Assignments' | 'Materials'
 export default function MySubjects({ night = false }: { night?: boolean }) {
   const [activeSubject, setActiveSubject] = useState<number | null>(null)
   const [activeTab, setActiveTab] = useState<SubjectTab>('Overview')
+  const [highlightedSubject, setHighlightedSubject] = useState<number | null>(null)
   const ink = night ? '#edf2ff' : '#20283a'
   const muted = night ? '#9ba9c4' : '#697386'
   const surface = night ? '#172033' : '#fff'
@@ -72,7 +73,16 @@ export default function MySubjects({ night = false }: { night?: boolean }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
       {subjects.map(([title, code, students, progress, color], index) => (
-        <button type="button" key={code} onClick={() => { setActiveTab('Overview'); setActiveSubject(index) }} style={{ textAlign: 'left', background: surface, border: `1px solid ${border}`, borderRadius: 8, overflow: 'hidden', padding: 0, cursor: 'pointer', color: ink }}>
+        <button
+          type="button"
+          key={code}
+          onClick={() => { setActiveTab('Overview'); setActiveSubject(index) }}
+          onMouseEnter={() => setHighlightedSubject(index)}
+          onMouseLeave={() => setHighlightedSubject(null)}
+          onFocus={() => setHighlightedSubject(index)}
+          onBlur={() => setHighlightedSubject(null)}
+          style={{ textAlign: 'left', background: surface, border: `2px solid ${highlightedSubject === index ? '#3157d5' : border}`, borderRadius: 8, overflow: 'hidden', padding: 0, cursor: 'pointer', color: ink, boxShadow: highlightedSubject === index ? '0 0 0 3px rgba(49,87,213,.16)' : 'none' }}
+        >
           <div style={{ height: 76, background: `linear-gradient(135deg, ${color}, #263856)`, color: '#fff', padding: 14, fontFamily: 'Georgia, serif', fontSize: 22, fontWeight: 700 }}>{String(code).split(' ')[0]}</div>
           <div style={{ padding: 16 }}>
             <strong style={{ display: 'block', fontSize: 15 }}>{title}</strong>
