@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export default function StudentPerformance({}: { night?: boolean }) {
+export default function StudentPerformance({ night = false }: { night?: boolean }) {
   const [selected, setSelected] = useState<number | null>(null)
   const [hovered, setHovered] = useState<number | null>(null)
   const students = [
