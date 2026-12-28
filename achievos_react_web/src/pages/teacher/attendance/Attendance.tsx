@@ -13,10 +13,10 @@ const initialStudents: { name: string; initials: string; status: AttendanceStatu
 export default function Attendance({ night = false }: { night?: boolean }) {
   const [students, setStudents] = useState(initialStudents)
   const [dayOffset, setDayOffset] = useState(0)
-  const ink = night ? '#edf2ff' : '#20283a'
-  const muted = night ? '#9ba9c4' : '#697386'
-  const surface = night ? '#172033' : '#fff'
-  const border = night ? '#293650' : '#e1e5ec'
+  const ink = 'var(--teacher-ink)'
+  const muted = 'var(--teacher-muted)'
+  const surface = 'var(--teacher-surface)'
+  const border = 'var(--teacher-border)'
 
   const setStatus = (index: number, status: AttendanceStatus) => {
     setStudents((current) => current.map((student, studentIndex) => (
@@ -36,7 +36,7 @@ export default function Attendance({ night = false }: { night?: boolean }) {
           <option>PHY 302: Applied Physics</option>
         </select>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" onClick={() => setStudents((current) => current.map((student) => ({ ...student, status: 'Present' })))} style={{ height: 38, border: '1px solid #3157d5', borderRadius: 7, background: night ? '#172033' : '#fff', color: '#79a7ff', padding: '0 12px', fontWeight: 700, cursor: 'pointer' }}>Mark All Present</button>
+          <button type="button" onClick={() => setStudents((current) => current.map((student) => ({ ...student, status: 'Present' })))} style={{ height: 38, border: '1px solid var(--teacher-primary)', borderRadius: 7, background: surface, color: 'var(--teacher-primary)', padding: '0 12px', fontWeight: 700, cursor: 'pointer' }}>Mark All Present</button>
           <button type="button" onClick={() => alert('Attendance export started')} style={{ height: 38, border: `1px solid ${border}`, borderRadius: 7, background: surface, color: ink, padding: '0 12px', fontWeight: 700, cursor: 'pointer' }}>Export</button>
         </div>
       </div>
@@ -56,7 +56,7 @@ export default function Attendance({ night = false }: { night?: boolean }) {
             <thead>
               <tr>
                 {['', 'Student', 'Status'].map((head) => (
-                  <th key={head} style={{ textAlign: 'left', padding: '12px 18px', background: night ? '#202a40' : '#f7f8fb', borderBottom: `1px solid ${border}`, color: muted, fontSize: 12 }}>{head}</th>
+                    <th key={head} style={{ textAlign: 'left', padding: '12px 18px', background: 'var(--teacher-table-head)', borderBottom: `1px solid ${border}`, color: muted, fontSize: 12 }}>{head}</th>
                 ))}
               </tr>
             </thead>
@@ -64,7 +64,7 @@ export default function Attendance({ night = false }: { night?: boolean }) {
               {students.map((student, index) => (
                 <tr key={student.name}>
                   <td style={{ width: 52, padding: '12px 18px', borderBottom: `1px solid ${border}` }}>
-                    <span style={{ width: 28, height: 28, borderRadius: '50%', background: night ? '#3157d5' : '#e8eefc', color: night ? '#fff' : '#3157d5', display: 'grid', placeItems: 'center', fontSize: 10, fontWeight: 800 }}>{student.initials}</span>
+                    <span style={{ width: 28, height: 28, borderRadius: '50%', background: night ? 'var(--teacher-primary)' : 'var(--teacher-primary-soft)', color: night ? '#fff' : 'var(--teacher-primary)', display: 'grid', placeItems: 'center', fontSize: 10, fontWeight: 800 }}>{student.initials}</span>
                   </td>
                   <td style={{ padding: '12px 18px', borderBottom: `1px solid ${border}`, fontSize: 13, fontWeight: 700 }}>{student.name}</td>
                   <td style={{ padding: '12px 18px', borderBottom: `1px solid ${border}` }}>
