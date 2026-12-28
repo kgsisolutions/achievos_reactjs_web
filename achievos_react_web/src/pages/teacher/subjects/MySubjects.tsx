@@ -7,6 +7,7 @@ export default function MySubjects({ night = false }: { night?: boolean }) {
   const [query, setQuery] = useState('')
   const [activeSubject, setActiveSubject] = useState<number | null>(null)
   const [activeTab, setActiveTab] = useState<SubjectTab>('Overview')
+<<<<<<< HEAD
   const ink = 'var(--teacher-ink)'
   const muted = 'var(--teacher-muted)'
   const surface = 'var(--teacher-surface)'
@@ -21,6 +22,19 @@ export default function MySubjects({ night = false }: { night?: boolean }) {
   const filteredCourses = referenceCourses
     .map((course, index) => ({ course, index }))
     .filter(({ course }) => `${course.title} ${course.code}`.toLowerCase().includes(query.trim().toLowerCase()))
+=======
+  const [highlightedSubject, setHighlightedSubject] = useState<number | null>(null)
+  const ink = night ? '#edf2ff' : '#20283a'
+  const muted = night ? '#9ba9c4' : '#697386'
+  const surface = night ? '#172033' : '#fff'
+  const border = night ? '#293650' : '#e1e5ec'
+  const subjects = [
+    ['Advanced Mathematics', 'MATH 401', '32', '72%', '#315b93'],
+    ['Applied Physics', 'PHY 302', '30', '64%', '#765c88'],
+    ['Environmental Science', 'ENV 210', '28', '58%', '#587c72'],
+    ['Computer Science', 'CS 250', '34', '69%', '#4d668e'],
+  ]
+>>>>>>> 3dc6fd7d65d3e529138fed7787945ff9cfc841c6
 
   if (activeSubject !== null) {
     const [title, code, students, progress] = subjects[activeSubject]
@@ -76,6 +90,7 @@ export default function MySubjects({ night = false }: { night?: boolean }) {
   }
 
   return (
+<<<<<<< HEAD
     <div data-night={night ? 'true' : 'false'}>
       <TeacherMetricGrid metrics={[
         { value: String(referenceCourses.length), label: 'Active courses', icon: 'academic' },
@@ -109,5 +124,29 @@ export default function MySubjects({ night = false }: { night?: boolean }) {
         </table>
       </section>
       </div>
+=======
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+      {subjects.map(([title, code, students, progress, color], index) => (
+        <button
+          type="button"
+          key={code}
+          onClick={() => { setActiveTab('Overview'); setActiveSubject(index) }}
+          onMouseEnter={() => setHighlightedSubject(index)}
+          onMouseLeave={() => setHighlightedSubject(null)}
+          onFocus={() => setHighlightedSubject(index)}
+          onBlur={() => setHighlightedSubject(null)}
+          style={{ textAlign: 'left', background: surface, border: `2px solid ${highlightedSubject === index ? '#3157d5' : border}`, borderRadius: 8, overflow: 'hidden', padding: 0, cursor: 'pointer', color: ink, boxShadow: highlightedSubject === index ? '0 0 0 3px rgba(49,87,213,.16)' : 'none' }}
+        >
+          <div style={{ height: 76, background: `linear-gradient(135deg, ${color}, #263856)`, color: '#fff', padding: 14, fontFamily: 'Georgia, serif', fontSize: 22, fontWeight: 700 }}>{String(code).split(' ')[0]}</div>
+          <div style={{ padding: 16 }}>
+            <strong style={{ display: 'block', fontSize: 15 }}>{title}</strong>
+            <span style={{ display: 'block', color: muted, fontSize: 12, marginTop: 4 }}>{code} · {students} students</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', color: muted, fontSize: 11, marginTop: 14 }}><span>Progress</span><strong style={{ color: ink }}>{progress}</strong></div>
+            <div style={{ height: 5, background: night ? 'var(--teacher-border)' : '#edf0f4', borderRadius: 99, marginTop: 6 }}><div style={{ width: progress, height: '100%', background: String(color), borderRadius: 99 }} /></div>
+          </div>
+        </button>
+      ))}
+    </div>
+>>>>>>> 3dc6fd7d65d3e529138fed7787945ff9cfc841c6
   )
 }

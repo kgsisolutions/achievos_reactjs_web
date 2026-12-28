@@ -527,6 +527,8 @@ export default function Dashboard() {
   const [section, setSection] = useState<Section>(sectionFromHash)
   const [mobileMenu, setMobileMenu] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
   const [night, setNight] = useState(() => {
     try {
       const saved = localStorage.getItem('sim-erp-teacher-night')
@@ -543,6 +545,18 @@ export default function Dashboard() {
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
   }, [])
+
+  useEffect(() => {
+    if (!notificationsOpen && !profileOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setNotificationsOpen(false)
+        setProfileOpen(false)
+      }
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [notificationsOpen, profileOpen])
 
   const navigate = (next: Section) => {
     setSection(next)
@@ -607,11 +621,15 @@ export default function Dashboard() {
             style={{ color: c.ink, background: '#f6f7f9', border: 0, outline: 'none', borderRadius: 999, width: 390, maxWidth: '36vw', flex: '0 1 390px', padding: '10px 14px', fontSize: 12 }}
           />
           <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, minWidth: 0 }}>
-            <button type="button" onClick={() => setNight((value) => !value)} title={night ? 'Switch to day mode' : 'Switch to night mode'} aria-label={night ? 'Switch to day mode' : 'Switch to night mode'} style={{ width: 36, height: 36, border: `1px solid ${night ? '#3a4968' : c.border}`, borderRadius: '50%', background: night ? '#1b2742' : '#fff', color: night ? '#f6cf72' : '#65728a', cursor: 'pointer', fontSize: 17, display: 'grid', placeItems: 'center', boxShadow: '0 2px 8px rgba(0,0,0,.12)' }}>
-              {night ? '☀' : '☾'}
+            <button type="button" onClick={() => setNight((value) => !value)} title={night ? 'Switch to day mode' : 'Switch to night mode'} aria-label={night ? 'Switch to day mode' : 'Switch to night mode'} style={{ width: 44, height: 44, border: `1px solid ${night ? '#3a4968' : c.border}`, borderRadius: '50%', background: night ? '#1b2742' : '#fff', color: night ? '#f6cf72' : '#65728a', cursor: 'pointer', fontSize: 17, display: 'grid', placeItems: 'center', boxShadow: '0 2px 8px rgba(0,0,0,.12)' }}>
+              <img src="/mode.png" alt="" style={{ width: 24 ,height: 24,objectFit: 'contain', filter: night ? 'invert(1)' : 'none' }} />
             </button>
-            <button type="button" title="Notifications" aria-label="Notifications" onClick={() => navigate('notifications')} style={{ width: 36, height: 36, border: `1px solid ${night ? '#3a4968' : c.border}`, borderRadius: '50%', background: night ? '#1b2742' : '#fff', color: night ? '#b8c4db' : c.muted, fontSize: 18, cursor: 'pointer', display: 'grid', placeItems: 'center', boxShadow: '0 2px 8px rgba(0,0,0,.12)' }}>♢</button>
-            <button type="button" onClick={() => navigate('profile')} style={{ height: 44, border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', color: night ? '#ffffff' : c.ink, padding: '4px 2px', borderRadius: 8, marginLeft: 4, flexShrink: 0 }}>
+            <button type="button" title="Notifications" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => { setProfileOpen(false); setNotificationsOpen((open) => !open) }} style={{ width: 44, height: 44, border: `1px solid ${night ? '#3a4968' : c.border}`, borderRadius: '50%', background: night ? '#1b2742' : '#fff', color: night ? '#b8c4db' : c.muted, cursor: 'pointer', display: 'grid', placeItems: 'center', boxShadow: '0 2px 8px rgba(0,0,0,.12)' }}>
+              <span style={{ position: 'relative', display: 'block', width: 24, height: 24, overflow: 'visible', borderRadius: '50%' }}>
+                <img src="/notify.png" alt="" style={{ position: 'absolute', width: 20, height: 20, maxWidth: 'none', left: 2 , top: 1, filter: night ? 'invert(1)' : 'none' }} />
+              </span>
+            </button>
+            <button type="button" aria-label="Open profile" aria-expanded={profileOpen} onClick={() => { setNotificationsOpen(false); setProfileOpen((open) => !open) }} style={{ height: 44, border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', color: night ? '#ffffff' : c.ink, padding: '4px 2px', borderRadius: 8, marginLeft: 4, flexShrink: 0 }}>
               <span style={{ width: 38, height: 38, borderRadius: '50%', background: '#263757', color: '#fff', display: 'grid', placeItems: 'center', fontFamily: 'Georgia, serif', fontSize: 16, border: '2px solid rgba(255,255,255,.18)' }}>T</span>
               <span style={{ width: 92, textAlign: 'left', lineHeight: 1 }}><strong style={{ display: 'block', fontSize: 12, color: night ? '#ffffff' : c.ink, fontWeight: 800, whiteSpace: 'nowrap' }}>Dr. Teacher</strong><small style={{ display: 'block', color: night ? '#b8c4db' : c.muted, marginTop: 5, whiteSpace: 'nowrap' }}>Faculty account</small></span>
             </button>
@@ -632,6 +650,54 @@ export default function Dashboard() {
           )}
         </main>
       </div>
+      {notificationsOpen && (
+        <>
+          <button
+            type="button"
+            aria-label="Close notifications"
+            onClick={() => setNotificationsOpen(false)}
+            style={{ position: 'fixed', inset: 0, zIndex: 40, border: 0, background: 'rgba(15,23,42,.18)' }}
+          />
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Notifications"
+            style={{ position: 'fixed', zIndex: 41, top: 90, right: 24, width: 'min(420px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 110px)', display: 'flex', flexDirection: 'column', overflow: 'hidden', border: `1px solid ${night ? '#293650' : c.border}`, borderRadius: 12, background: night ? '#172033' : '#fff', color: night ? '#edf2ff' : c.ink, boxShadow: '0 18px 48px rgba(15,23,42,.24)' }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: `1px solid ${night ? '#293650' : c.border}` }}>
+              <strong style={{ fontSize: 15 }}>Notifications</strong>
+              <button type="button" onClick={() => setNotificationsOpen(false)} style={{ border: 0, background: 'transparent', color: night ? '#b8c4db' : c.blue, fontWeight: 700, cursor: 'pointer' }}>← Back</button>
+            </div>
+            <div style={{ overflowY: 'auto' }}>
+              <Notifications night={night} compact />
+            </div>
+          </aside>
+        </>
+      )}
+      {profileOpen && (
+        <>
+          <button
+            type="button"
+            aria-label="Close profile"
+            onClick={() => setProfileOpen(false)}
+            style={{ position: 'fixed', inset: 0, zIndex: 40, border: 0, background: 'rgba(15,23,42,.18)' }}
+          />
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Teacher profile"
+            style={{ position: 'fixed', zIndex: 41, top: 90, right: 24, width: 'min(420px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 110px)', display: 'flex', flexDirection: 'column', overflow: 'hidden', border: `1px solid ${night ? '#293650' : c.border}`, borderRadius: 12, background: night ? '#172033' : '#fff', color: night ? '#edf2ff' : c.ink, boxShadow: '0 18px 48px rgba(15,23,42,.24)' }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: `1px solid ${night ? '#293650' : c.border}` }}>
+              <strong style={{ fontSize: 15 }}>Teacher Profile</strong>
+              <button type="button" onClick={() => setProfileOpen(false)} style={{ border: 0, background: 'transparent', color: night ? '#b8c4db' : c.blue, fontWeight: 700, cursor: 'pointer' }}>← Back</button>
+            </div>
+            <div style={{ overflowY: 'auto' }}>
+              <MyProfile night={night} compact />
+            </div>
+          </aside>
+        </>
+      )}
     </div>
   )
 }
