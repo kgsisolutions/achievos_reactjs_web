@@ -164,8 +164,8 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
   ]
 
   return (
-    <div style={{ maxWidth: 1460, margin: '0 auto' }}>
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 16, gap: 16 }}>
+    <div className="teacher-overview" style={{ maxWidth: 1460, margin: '0 auto' }}>
+      <div className="teacher-overview-header" style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 16, gap: 16 }}>
         <div>
           <p style={{ margin: '0 0 5px', color: pageMuted, fontSize: 12, letterSpacing: 1.2, fontWeight: 700 }}>ACADEMIC WORKSPACE · {selectedTerm}</p>
           <h1 style={{ margin: 0, color: pageInk, fontSize: 32, lineHeight: 1.1, fontWeight: 600 }}>Dashboard</h1>
@@ -250,7 +250,7 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
         </div>
       </div>
 
-      <section style={{ background: 'linear-gradient(105deg,#1d2947,#315783)', borderRadius: 10, color: '#fff', padding: '16px 18px', display: 'grid', gridTemplateColumns: '1fr repeat(3, auto)', gap: 22, alignItems: 'center', marginBottom: 16, boxShadow: '0 12px 30px rgba(29,41,71,.16)' }}>
+      <section className="teacher-next-session" style={{ background: 'linear-gradient(105deg,#1d2947,#315783)', borderRadius: 10, color: '#fff', padding: '16px 18px', display: 'grid', gridTemplateColumns: '1fr repeat(3, auto)', gap: 22, alignItems: 'center', marginBottom: 16, boxShadow: '0 12px 30px rgba(29,41,71,.16)' }}>
         <div>
           <div style={{ color: '#dbe5f7', fontSize: 10, letterSpacing: 1.5, fontWeight: 800 }}>NEXT SESSION · 09:00</div>
           <strong style={{ display: 'block', fontFamily: 'Georgia, serif', fontSize: 19, marginTop: 4 }}>Advanced Mathematics</strong>
@@ -263,7 +263,7 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
         ))}
       </section>
 
-      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(140px, 1fr))', gap: 12, marginBottom: 20 }}>
+      <section className="teacher-metrics" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(140px, 1fr))', gap: 12, marginBottom: 20 }}>
         {[['6', 'Active classes', 'classes'], ['184', 'Students', 'students'], ['4', 'Assessments', 'examinations'], ['82%', 'Average progress', 'performance']].map(([value, label, target], index) => (
           <button
             type="button"
@@ -298,7 +298,7 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
             <h2 style={{ margin: 0, color: pageInk, fontSize: 23, fontWeight: 600 }}>Published Classes <span style={{ color: pageMuted, fontWeight: 500 }}>(4)</span></h2>
             <button type="button" onClick={() => onNavigate('classes')} style={{ border: 0, background: 'transparent', color: c.blue, fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>View all courses</button>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(150px, 1fr))', gap: 16 }}>
+          <div className="teacher-course-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(150px, 1fr))', gap: 16 }}>
             {courses.map((course) => (
               <article
                 key={course.code}
@@ -337,7 +337,7 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
             ))}
           </div>
           <h2 style={{ margin: '34px 0 16px', color: pageInk, fontSize: 23, fontWeight: 600 }}>Quick Access</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(150px, 1fr))', gap: 16 }}>
+          <div className="teacher-quick-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(150px, 1fr))', gap: 16 }}>
             {[
               ['Question Bank', 'Create, manage & organize questions', '▨', '#7775df'],
               ['Reports', 'View academic & performance reports', '▥', '#2d86c9'],
@@ -511,7 +511,7 @@ export default function Dashboard() {
     return navItems.some((item) => item.id === value) ? value : 'dashboard'
   }
   const [section, setSection] = useState<Section>(sectionFromHash)
-  const [, setMobileMenu] = useState(false)
+  const [mobileMenu, setMobileMenu] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [night, setNight] = useState(() => {
     try {
@@ -558,7 +558,8 @@ export default function Dashboard() {
   const currentLabel = navItems.find((item) => item.id === section)?.label ?? 'Dashboard'
 
   return (
-    <div className="teacher-super-design" data-night={night ? 'true' : 'false'} style={{ minHeight: '100vh', background: night ? '#071120' : '#f3f5f8', color: night ? '#edf2ff' : c.ink, fontFamily: 'Inter, Arial, sans-serif', display: 'flex' }}>
+    <div className={`teacher-super-design${mobileMenu ? ' is-mobile-open' : ''}`} data-night={night ? 'true' : 'false'} style={{ minHeight: '100vh', background: night ? '#071120' : '#f3f5f8', color: night ? '#edf2ff' : c.ink, fontFamily: 'Inter, Arial, sans-serif', display: 'flex' }}>
+      {mobileMenu && <button type="button" className="teacher-mobile-backdrop" aria-label="Close navigation" onClick={() => setMobileMenu(false)} />}
       <aside style={{ width: 264, flex: '0 0 264px', height: '100vh', background: night ? '#0b1f44' : '#002147', color: '#fff', position: 'fixed', inset: '0 auto 0 0', zIndex: 30, overflowY: 'auto', overscrollBehavior: 'contain' }}>
         <div style={{ minHeight: 82, display: 'flex', alignItems: 'center', padding: '0 18px', borderBottom: '1px solid rgba(255,255,255,.09)' }}><Logo /></div>
         <div style={{ padding: '20px 20px 8px', color: '#7f899d', fontSize: 9, letterSpacing: 2 }}>WORKSPACE</div>
@@ -578,7 +579,7 @@ export default function Dashboard() {
 
       <div style={{ marginLeft: 264, width: 'calc(100% - 264px)', minHeight: '100vh' }}>
         <header style={{ height: 78, background: night ? '#071120' : 'rgba(255,255,255,.97)', color: night ? '#edf2ff' : c.ink, borderBottom: `1px solid ${night ? '#294879' : c.border}`, display: 'flex', alignItems: 'center', gap: 14, padding: '0 30px', position: 'sticky', top: 0, zIndex: 20 }}>
-          <button type="button" onClick={() => setMobileMenu((open) => !open)} style={{ display: 'none', border: 0, background: 'transparent', fontSize: 22 }}>☰</button>
+          <button type="button" className="teacher-mobile-menu-button" onClick={() => setMobileMenu((open) => !open)} aria-expanded={mobileMenu} aria-label="Toggle navigation" style={{ display: 'none', border: 0, background: 'transparent', fontSize: 22 }}>☰</button>
           <input
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
