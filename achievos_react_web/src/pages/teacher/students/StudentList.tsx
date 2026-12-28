@@ -5,10 +5,10 @@ export default function StudentList({ night = false }: { night?: boolean }) {
   const [classFilter, setClassFilter] = useState('All Classes')
   const [selectedStudent, setSelectedStudent] = useState<string | null>(null)
   const [activeSummary, setActiveSummary] = useState<'students' | 'classes' | 'attendance'>('students')
-  const ink = night ? '#edf2ff' : '#20283a'
-  const muted = night ? '#9ba9c4' : '#697386'
-  const surface = night ? '#172033' : '#fff'
-  const border = night ? '#293650' : '#e1e5ec'
+  const ink = 'var(--teacher-ink)'
+  const muted = 'var(--teacher-muted)'
+  const surface = 'var(--teacher-surface)'
+  const border = 'var(--teacher-border)'
   const students = [
     ['Aarav Thompson', 'AT', '10-A', 'Advanced Mathematics', '92%', 'On track'],
     ['Benjamin Lee', 'BL', '10-A', 'Advanced Mathematics', '88%', 'On track'],
@@ -40,7 +40,7 @@ export default function StudentList({ night = false }: { night?: boolean }) {
               setActiveSummary(key as 'students' | 'classes' | 'attendance')
               if (key === 'classes') setClassFilter('All Classes')
             }}
-            style={{ textAlign: 'left', background: activeSummary === key ? (night ? '#25365d' : '#edf3ff') : surface, border: `2px solid ${activeSummary === key ? '#3157d5' : border}`, borderRadius: 8, padding: 16, cursor: 'pointer', color: ink }}
+            style={{ textAlign: 'left', background: activeSummary === key ? (night ? 'var(--teacher-surface-2)' : 'var(--teacher-primary-soft)') : surface, border: `2px solid ${activeSummary === key ? 'var(--teacher-primary)' : border}`, borderRadius: 8, padding: 16, cursor: 'pointer', color: ink }}
           >
             <strong style={{ display: 'block', fontSize: 26 }}>{value}</strong>
             <span style={{ color: muted, fontSize: 12 }}>{label}</span>
@@ -57,7 +57,7 @@ export default function StudentList({ night = false }: { night?: boolean }) {
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search students..."
                 aria-label="Search students"
-                style={{ height: 36, flex: 1, maxWidth: 320, border: `1px solid ${border}`, borderRadius: 7, background: night ? '#111827' : '#fff', color: ink, padding: '0 12px' }}
+                style={{ height: 36, flex: 1, maxWidth: 320, border: `1px solid ${border}`, borderRadius: 7, background: night ? '#0d1530' : '#fff', color: ink, padding: '0 12px' }}
               />
               <select value={classFilter} onChange={(event) => setClassFilter(event.target.value)} aria-label="Class" style={{ height: 36, border: `1px solid ${border}`, borderRadius: 7, background: surface, color: ink, padding: '0 10px' }}>
                 <option>All Classes</option>
@@ -68,7 +68,7 @@ export default function StudentList({ night = false }: { night?: boolean }) {
             </div>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', minWidth: 720, borderCollapse: 'collapse', color: ink }}>
-                <thead><tr>{['Student', 'Class', 'Course', 'Average', 'Status'].map((head) => <th key={head} style={{ textAlign: 'left', padding: '12px 16px', background: night ? '#202a40' : '#f7f8fb', borderBottom: `1px solid ${border}`, color: muted, fontSize: 12 }}>{head}</th>)}</tr></thead>
+                <thead><tr>{['Student', 'Class', 'Course', 'Average', 'Status'].map((head) => <th key={head} style={{ textAlign: 'left', padding: '12px 16px', background: 'var(--teacher-table-head)', borderBottom: `1px solid ${border}`, color: muted, fontSize: 12 }}>{head}</th>)}</tr></thead>
                 <tbody>{filteredStudents.map((student) => (
                   <tr key={student[0]} onClick={() => setSelectedStudent(student[0])} style={{ cursor: 'pointer' }}>
                     <td style={{ padding: '13px 16px', borderBottom: `1px solid ${border}`, fontWeight: 700 }}>{student[0]}</td>
@@ -101,7 +101,7 @@ export default function StudentList({ night = false }: { night?: boolean }) {
         <section style={{ background: surface, border: `1px solid ${border}`, borderRadius: 8, overflowX: 'auto' }}>
           <div style={{ padding: '14px 16px', borderBottom: `1px solid ${border}` }}><strong style={{ color: ink }}>Average attendance overview</strong></div>
           <table style={{ width: '100%', minWidth: 560, borderCollapse: 'collapse', color: ink }}>
-            <thead><tr>{['Class', 'Students', 'Attendance'].map((head) => <th key={head} style={{ textAlign: 'left', padding: '12px 16px', background: night ? '#202a40' : '#f7f8fb', borderBottom: `1px solid ${border}`, color: muted, fontSize: 12 }}>{head}</th>)}</tr></thead>
+            <thead><tr>{['Class', 'Students', 'Attendance'].map((head) => <th key={head} style={{ textAlign: 'left', padding: '12px 16px', background: 'var(--teacher-table-head)', borderBottom: `1px solid ${border}`, color: muted, fontSize: 12 }}>{head}</th>)}</tr></thead>
             <tbody>{[['10-A', '62', '84%'], ['10-B', '58', '79%'], ['10-C', '64', '83%']].map((row) => <tr key={row[0]}>{row.map((value, index) => <td key={value} style={{ padding: '13px 16px', borderBottom: `1px solid ${border}`, fontWeight: index === 0 ? 700 : 400 }}>{value}</td>)}</tr>)}</tbody>
           </table>
         </section>

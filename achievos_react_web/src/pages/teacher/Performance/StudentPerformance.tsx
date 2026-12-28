@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export default function StudentPerformance({ night = false }: { night?: boolean }) {
+export default function StudentPerformance({}: { night?: boolean }) {
   const [selected, setSelected] = useState<number | null>(null)
   const [hovered, setHovered] = useState<number | null>(null)
   const students = [
@@ -11,11 +11,11 @@ export default function StudentPerformance({ night = false }: { night?: boolean 
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
-        <button type="button" onClick={() => alert('Performance report export started')} style={{ height: 38, border: '1px solid #3157d5', borderRadius: 7, background: night ? '#172033' : '#fff', color: '#79a7ff', padding: '0 14px', fontWeight: 700, cursor: 'pointer' }}>Export report</button>
+        <button type="button" onClick={() => alert('Performance report export started')} style={{ height: 38, border: '1px solid var(--teacher-primary)', borderRadius: 7, background: 'var(--teacher-surface)', color: 'var(--teacher-primary)', padding: '0 14px', fontWeight: 700, cursor: 'pointer' }}>Export report</button>
       </div>
       <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginBottom: 16 }}>
         {[['82%', 'Class average'], ['184', 'Students tracked'], ['89%', 'Top class']].map(([value, label]) => (
-          <article key={label} style={{ background: night ? '#172033' : '#fff', border: `1px solid ${night ? '#293650' : '#e1e5ec'}`, borderRadius: 8, padding: 18, color: night ? '#edf2ff' : '#20283a' }}><strong style={{ display: 'block', fontSize: 26 }}>{value}</strong><span style={{ color: night ? '#9ba9c4' : '#697386', fontSize: 13 }}>{label}</span></article>
+          <article key={label} style={{ background: 'var(--teacher-surface)', border: '1px solid var(--teacher-border)', borderRadius: 8, padding: 18, color: 'var(--teacher-ink)' }}><strong style={{ display: 'block', fontSize: 26 }}>{value}</strong><span style={{ color: 'var(--teacher-muted)', fontSize: 13 }}>{label}</span></article>
         ))}
       </section>
       <div style={{ background: night ? '#172033' : '#fff', border: `1px solid ${night ? '#293650' : '#e1e5ec'}`, borderRadius: 8, overflowX: 'auto' }}>

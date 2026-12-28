@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SelectInput } from '../../../components/common/Input'
 import { IconAlert, IconAward, IconCalendar, IconChart, IconClipboard, IconClock, IconUsers } from '../../../components/common/Icons'
@@ -109,6 +109,14 @@ export default function EducationOverview() {
   const { students, organisations } = useSuperAdminData()
   const [orgId, setOrgId] = useState('')
   const [level, setLevel] = useState<LevelFilter>('ALL')
+  const programsRef = useRef<HTMLDivElement>(null)
+  const analyticsRef = useRef<HTMLDivElement>(null)
+  const sessionsRef = useRef<HTMLDivElement>(null)
+
+  const scrollTo = (target: 'programs' | 'analytics' | 'sessions') => {
+    const refs = { programs: programsRef, analytics: analyticsRef, sessions: sessionsRef }
+    window.requestAnimationFrame(() => refs[target].current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }
 
   const today = isoDaysAgo(0)
   const weekStart = isoDaysAgo(6)
@@ -340,23 +348,36 @@ export default function EducationOverview() {
       </div>
 
       <div className="ui-stats">
-        <StatCard label="Active learners" value={summary.active} icon={<IconUsers />} tone="blue" hint={`of ${summary.enrolled} enrolled · last 7 days`} />
+        <StatCard label="Active learners" value={summary.active} icon={<IconUsers />} tone="blue" hint={`of ${summary.enrolled} enrolled · last 7 days`} onClick={() => scrollTo('analytics')} />
         <StatCard
           label="Attempts this week"
           value={summary.attempts.toLocaleString('en-IN')}
           icon={<IconClipboard />}
           tone="violet"
+          onClick={() => scrollTo('analytics')}
           trend={summary.change === null ? undefined : { direction: summary.change >= 0 ? 'up' : 'down', text: `${Math.abs(summary.change)}% vs last week`, good: summary.change >= 0 }}
           hint={summary.change === null ? 'All exam types' : undefined}
         />
-        <StatCard label="Average score" value={percent(summary.averageScore)} icon={<IconChart />} tone="green" hint="This week, all exam types" />
-        <StatCard label="Auto-submitted" value={`${summary.autoSubmitted}%`} icon={<IconClock />} tone="amber" hint="Ran out of time this week" />
+        <StatCard label="Average score" value={percent(summary.averageScore)} icon={<IconChart />} tone="green" hint="This week, all exam types" onClick={() => scrollTo('analytics')} />
+        <StatCard label="Auto-submitted" value={`${summary.autoSubmitted}%`} icon={<IconClock />} tone="amber" hint="Ran out of time this week" onClick={() => scrollTo('sessions')} />
       </div>
 
-      <div className="ui-edu-programs">
+      <div className="ui-edu-programs" ref={programsRef}>
         {programCards.map((card) => (
-          <Card
+          <div
             key={card.program.code}
+            role="button"
+            tabIndex={0}
+            onClick={() => scrollTo('sessions')}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault()
+                scrollTo('sessions')
+              }
+            }}
+            className="ui-edu-program-card"
+          >
+          <Card
             title={card.program.name}
             subtitle={`${card.program.totalQuestions} questions · ${formatDuration(card.program.durationMinutes)} · ${card.program.syllabus}`}
             actions={<Badge tone={PROGRAM_TONES[card.program.code]}>{card.program.schedule}</Badge>}
@@ -374,10 +395,11 @@ export default function EducationOverview() {
               </p>
             ))}
           </Card>
+          </div>
         ))}
       </div>
 
-      <div className="ui-edu-toolbar">
+      <div className="ui-edu-toolbar" ref={analyticsRef}>
         <div>
           <h2>Subject and topic performance</h2>
           <p className="ui-muted">Every exam type, last 28 days{level === 'ALL' ? '' : ` · ${EXAM_LEVEL_LABELS[level]}`}</p>
@@ -435,7 +457,7 @@ export default function EducationOverview() {
         </Card>
       </div>
 
-      <div className="ui-row ui-row--3-2">
+      <div className="ui-row ui-row--3-2" ref={sessionsRef}>
         <Card title="Exam sessions" subtitle="Live and upcoming first, then recent">
           <ul className="ui-edu-list">
             {sessionRows.map(({ session, attempts, averageScore }) => {

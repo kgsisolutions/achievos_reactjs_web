@@ -2,10 +2,10 @@ import { useState } from 'react'
 
 export default function MyProfile({ night = false, compact = false }: { night?: boolean; compact?: boolean }) {
   const [selected, setSelected] = useState<'profile' | 'responsibilities' | null>(null)
-  const surface = night ? '#172033' : '#fff'
-  const border = night ? '#293650' : '#e1e5ec'
-  const text = night ? '#edf2ff' : '#20283a'
-  const muted = night ? '#9ba9c4' : '#697386'
+  const surface = 'var(--teacher-surface)'
+  const border = 'var(--teacher-border)'
+  const text = 'var(--teacher-ink)'
+  const muted = 'var(--teacher-muted)'
   return (
     <div style={{ display: 'grid', gridTemplateColumns: compact ? '1fr' : 'minmax(260px, 2fr) minmax(220px, 1fr)', gap: 16 }}>
       <section onMouseEnter={() => setSelected('profile')} onMouseLeave={() => setSelected(null)} style={{ background: surface, border: `2px solid ${selected === 'profile' ? '#3157d5' : border}`, borderRadius: 8, padding: compact ? 16 : 24, color: text, boxShadow: selected === 'profile' ? '0 0 0 3px rgba(49,87,213,.22)' : 'none', cursor: 'pointer' }}>
@@ -25,7 +25,7 @@ export default function MyProfile({ night = false, compact = false }: { night?: 
       </section>
       <aside onMouseEnter={() => setSelected('responsibilities')} onMouseLeave={() => setSelected(null)} style={{ background: surface, border: `2px solid ${selected === 'responsibilities' ? '#3157d5' : border}`, borderRadius: 8, padding: compact ? 16 : 20, color: text, boxShadow: selected === 'responsibilities' ? '0 0 0 3px rgba(49,87,213,.22)' : 'none', cursor: 'pointer' }}>
         <h2 style={{ marginTop: 0, fontSize: 17 }}>Responsibilities</h2>
-        {[['6', 'Active classes'], ['184', 'Students'], ['3', 'Subjects']].map(([value, label]) => <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 12, borderTop: '1px solid #e1e5ec', padding: '12px 0' }}><strong style={{ color: '#3157d5', fontSize: 22, minWidth: 45 }}>{value}</strong><span style={{ color: '#697386', fontSize: 13 }}>{label}</span></div>)}
+        {[['6', 'Active classes'], ['184', 'Students'], ['3', 'Subjects']].map(([value, label]) => <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 12, borderTop: `1px solid ${border}`, padding: '12px 0' }}><strong style={{ color: 'var(--teacher-primary)', fontSize: 22, minWidth: 45 }}>{value}</strong><span style={{ color: muted, fontSize: 13 }}>{label}</span></div>)}
       </aside>
     </div>
   )

@@ -22,9 +22,15 @@ type DataTableProps<T> = {
 
 export default function DataTable<T>({ columns, rows, rowKey, pageSize = 8, onRowClick, empty }: DataTableProps<T>) {
   const [page, setPage] = useState(1)
-  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize))
+  const [rowsPerPage, setRowsPerPage] = useState(pageSize)
+  const pageCount = Math.max(1, Math.ceil(rows.length / rowsPerPage))
   const current = Math.min(page, pageCount)
-  const visible = rows.slice((current - 1) * pageSize, current * pageSize)
+  const visible = rows.slice((current - 1) * rowsPerPage, current * rowsPerPage)
+
+  const changeRowsPerPage = (next: number) => {
+    setRowsPerPage(next)
+    setPage(1)
+  }
 
   return (
     <div className="ui-table-wrap">
@@ -48,7 +54,7 @@ export default function DataTable<T>({ columns, rows, rowKey, pageSize = 8, onRo
             {visible.map((row) => (
               <tr
                 key={rowKey(row)}
-                className={onRowClick ? 'is-clickable' : undefined}
+                className={onRowClick ? 'is-clickable ui-table-row-highlight' : 'ui-table-row-highlight'}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 onKeyDown={
                   onRowClick
@@ -57,7 +63,7 @@ export default function DataTable<T>({ columns, rows, rowKey, pageSize = 8, onRo
                       }
                     : undefined
                 }
-                tabIndex={onRowClick ? 0 : undefined}
+                tabIndex={onRowClick ? 0 : 0}
               >
                 {columns.map((c) => (
                   <td key={c.key} style={{ textAlign: c.align ?? 'left' }} className={c.secondary ? 'is-secondary' : undefined}>
@@ -70,8 +76,16 @@ export default function DataTable<T>({ columns, rows, rowKey, pageSize = 8, onRo
         </table>
         {rows.length === 0 && <div className="ui-table-empty">{empty ?? 'No records found.'}</div>}
       </div>
-      {rows.length > pageSize && (
-        <Pagination page={current} pageCount={pageCount} total={rows.length} pageSize={pageSize} onChange={setPage} />
+      {rows.length > 0 && (
+        <div className="ui-table-pagination">
+          <label className="ui-table-pagination__size">
+            <span>Rows per page</span>
+            <select value={rowsPerPage} onChange={(event) => changeRowsPerPage(Number(event.target.value))}>
+              {Array.from(new Set([rowsPerPage, 10, 25, 50, 100])).sort((a, b) => a - b).map((size) => <option key={size} value={size}>{size}</option>)}
+            </select>
+          </label>
+          <Pagination page={current} pageCount={pageCount} total={rows.length} pageSize={rowsPerPage} onChange={setPage} />
+        </div>
       )}
     </div>
   )

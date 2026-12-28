@@ -32,9 +32,9 @@ const c = {
   navy: '#151d2f',
   navy2: '#14233b',
   blue: '#3157d5',
-  ink: '#20283a',
-  muted: '#697386',
-  border: '#e4e7ec',
+  ink: 'var(--teacher-ink)',
+  muted: 'var(--teacher-muted)',
+  border: 'var(--teacher-border)',
   canvas: '#f5f6f8',
   surface: '#ffffff',
   red: '#a82a3a',
@@ -122,12 +122,12 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
   const [actionDate, setActionDate] = useState('')
   const [actionSaved, setActionSaved] = useState(false)
   const controlsRef = useRef<HTMLDivElement>(null)
-  const pageInk = night ? '#edf2ff' : c.ink
-  const pageMuted = night ? '#9ba9c4' : c.muted
-  const pageSurface = night ? '#172033' : c.surface
-  const pageBorder = night ? '#293650' : c.border
-  const menuSurface = night ? '#202a40' : '#fff'
-  const menuBorder = night ? '#364663' : '#d9deea'
+  const pageInk = 'var(--teacher-ink)'
+  const pageMuted = 'var(--teacher-muted)'
+  const pageSurface = 'var(--teacher-surface)'
+  const pageBorder = 'var(--teacher-border)'
+  const menuSurface = night ? 'var(--teacher-surface-solid)' : '#fff'
+  const menuBorder = 'var(--teacher-border)'
 
   useEffect(() => {
     const closeMenus = (event: MouseEvent) => {
@@ -164,8 +164,8 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
   ]
 
   return (
-    <div style={{ maxWidth: 1460, margin: '0 auto' }}>
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 16, gap: 16 }}>
+    <div className="teacher-overview" style={{ maxWidth: 1460, margin: '0 auto' }}>
+      <div className="teacher-overview-header" style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 16, gap: 16 }}>
         <div>
           <p style={{ margin: '0 0 5px', color: pageMuted, fontSize: 12, letterSpacing: 1.2, fontWeight: 700 }}>ACADEMIC WORKSPACE · {selectedTerm}</p>
           <h1 style={{ margin: 0, color: pageInk, fontSize: 32, lineHeight: 1.1, fontWeight: 600 }}>Dashboard</h1>
@@ -180,7 +180,7 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
                 setTermMenuOpen((open) => !open)
                 setQuickActionsOpen(false)
               }}
-              style={{ height: 38, padding: '0 14px', border: `1px solid ${c.border}`, borderRadius: 8, background: c.surface, color: c.ink, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+              style={{ height: 38, padding: '0 14px', border: `1px solid ${night ? 'var(--teacher-border-strong)' : c.border}`, borderRadius: 8, background: night ? 'var(--teacher-surface-2)' : 'var(--teacher-surface)', color: c.ink, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
             >
               Current term ▾
             </button>
@@ -199,7 +199,7 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
                       window.dispatchEvent(new Event('sim-erp-data-updated'))
                       setTermMenuOpen(false)
                     }}
-                    style={{ width: '100%', height: 36, border: 0, borderRadius: 6, background: term === selectedTerm ? (night ? '#314878' : '#edf3ff') : 'transparent', color: pageInk, textAlign: 'left', padding: '0 10px', fontSize: 12, fontWeight: term === selectedTerm ? 800 : 600, cursor: 'pointer' }}
+                    style={{ width: '100%', height: 36, border: 0, borderRadius: 6, background: term === selectedTerm ? (night ? 'var(--teacher-surface-2)' : 'var(--teacher-primary-soft)') : 'transparent', color: pageInk, textAlign: 'left', padding: '0 10px', fontSize: 12, fontWeight: term === selectedTerm ? 800 : 600, cursor: 'pointer' }}
                   >
                     {term === selectedTerm ? '✓ ' : ''}{term}
                   </button>
@@ -250,7 +250,7 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
         </div>
       </div>
 
-      <section style={{ background: 'linear-gradient(105deg,#1d2947,#315783)', borderRadius: 10, color: '#fff', padding: '16px 18px', display: 'grid', gridTemplateColumns: '1fr repeat(3, auto)', gap: 22, alignItems: 'center', marginBottom: 16, boxShadow: '0 12px 30px rgba(29,41,71,.16)' }}>
+      <section className="teacher-next-session" style={{ background: 'linear-gradient(105deg,#1d2947,#315783)', borderRadius: 10, color: '#fff', padding: '16px 18px', display: 'grid', gridTemplateColumns: '1fr repeat(3, auto)', gap: 22, alignItems: 'center', marginBottom: 16, boxShadow: '0 12px 30px rgba(29,41,71,.16)' }}>
         <div>
           <div style={{ color: '#dbe5f7', fontSize: 10, letterSpacing: 1.5, fontWeight: 800 }}>NEXT SESSION · 09:00</div>
           <strong style={{ display: 'block', fontFamily: 'Georgia, serif', fontSize: 19, marginTop: 4 }}>Advanced Mathematics</strong>
@@ -263,7 +263,7 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
         ))}
       </section>
 
-      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(140px, 1fr))', gap: 12, marginBottom: 20 }}>
+      <section className="teacher-metrics" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(140px, 1fr))', gap: 12, marginBottom: 20 }}>
         {[['6', 'Active classes', 'classes'], ['184', 'Students', 'students'], ['4', 'Assessments', 'examinations'], ['82%', 'Average progress', 'performance']].map(([value, label, target], index) => (
           <button
             type="button"
@@ -275,7 +275,7 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
             onBlur={() => setActiveMetric(null)}
             style={{
               textAlign: 'left',
-              background: activeMetric === label ? (night ? '#25365d' : '#eef3ff') : pageSurface,
+              background: activeMetric === label ? (night ? 'var(--teacher-surface-2)' : 'var(--teacher-primary-soft)') : pageSurface,
               border: `2px solid ${activeMetric === label ? c.blue : pageBorder}`,
               borderRadius: 8,
               padding: '14px 16px',
@@ -292,13 +292,13 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
         ))}
       </section>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 292px', gap: 22, alignItems: 'start' }}>
+      <div className="teacher-super-dashboard-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(280px, .85fr)', gap: 18, alignItems: 'start' }}>
         <main>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', borderBottom: `1px solid ${pageBorder}`, marginBottom: 18, paddingBottom: 10 }}>
             <h2 style={{ margin: 0, color: pageInk, fontSize: 23, fontWeight: 600 }}>Published Classes <span style={{ color: pageMuted, fontWeight: 500 }}>(4)</span></h2>
             <button type="button" onClick={() => onNavigate('classes')} style={{ border: 0, background: 'transparent', color: c.blue, fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>View all courses</button>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(150px, 1fr))', gap: 16 }}>
+          <div className="teacher-course-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(150px, 1fr))', gap: 16 }}>
             {courses.map((course) => (
               <article
                 key={course.code}
@@ -337,7 +337,7 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
             ))}
           </div>
           <h2 style={{ margin: '34px 0 16px', color: pageInk, fontSize: 23, fontWeight: 600 }}>Quick Access</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(150px, 1fr))', gap: 16 }}>
+          <div className="teacher-quick-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(150px, 1fr))', gap: 16 }}>
             {[
               ['Question Bank', 'Create, manage & organize questions', '▨', '#7775df'],
               ['Reports', 'View academic & performance reports', '▥', '#2d86c9'],
@@ -352,7 +352,7 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
                 onFocus={() => setActiveQuickAccess(title)}
                 onBlur={() => setActiveQuickAccess(null)}
                 onClick={() => onNavigate(title === 'Question Bank' ? 'question-bank' : title === 'Reports' ? 'reports' : title === 'Students' ? 'students' : 'subjects')}
-                style={{ minHeight: 128, textAlign: 'left', border: `2px solid ${activeQuickAccess === title ? c.blue : pageBorder}`, borderRadius: 8, padding: 16, background: activeQuickAccess === title ? (night ? '#25365d' : '#edf3ff') : pageSurface, color: pageInk, cursor: 'pointer', boxShadow: activeQuickAccess === title ? `0 0 0 3px ${c.blue}33, 0 8px 24px rgba(49,87,213,.18)` : night ? '0 10px 24px rgba(0,0,0,.16)' : '0 5px 18px rgba(32,40,58,.08)', transform: activeQuickAccess === title ? 'translateY(-2px)' : 'none', transition: 'all .16s ease' }}
+                style={{ minHeight: 128, textAlign: 'left', border: `2px solid ${activeQuickAccess === title ? c.blue : pageBorder}`, borderRadius: 8, padding: 16, background: activeQuickAccess === title ? (night ? 'var(--teacher-surface-2)' : 'var(--teacher-primary-soft)') : pageSurface, color: pageInk, cursor: 'pointer', boxShadow: activeQuickAccess === title ? `0 0 0 3px ${c.blue}33, 0 8px 24px rgba(49,87,213,.18)` : night ? '0 10px 24px rgba(0,0,0,.16)' : '0 5px 18px rgba(32,40,58,.08)', transform: activeQuickAccess === title ? 'translateY(-2px)' : 'none', transition: 'all .16s ease' }}
               >
                 <span style={{ display: 'grid', placeItems: 'center', width: 48, height: 48, borderRadius: 8, background: color, color: '#fff', fontSize: 24, marginBottom: 12 }}>{icon}</span>
                 <strong style={{ display: 'block', fontSize: 14 }}>{title}</strong>
@@ -364,7 +364,7 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
 
         <aside style={{ display: 'grid', gap: 16 }}>
           <section
-            style={{ background: activeTask ? (night ? '#25365d' : '#edf3ff') : pageSurface, border: `1px solid ${activeTask ? c.blue : pageBorder}`, borderRadius: 5, padding: 18, boxShadow: activeTask ? `0 0 0 2px ${c.blue}33` : 'none', transition: 'all .16s ease' }}
+            style={{ background: activeTask ? (night ? 'var(--teacher-surface-2)' : 'var(--teacher-primary-soft)') : pageSurface, border: `1px solid ${activeTask ? c.blue : pageBorder}`, borderRadius: 5, padding: 18, boxShadow: activeTask ? `0 0 0 2px ${c.blue}33` : 'none', transition: 'all .16s ease' }}
           >
             <h2 style={{ margin: '0 0 8px', color: pageInk, fontSize: 18, fontWeight: 500 }}>To Do</h2>
             {tasks.map(([title, subject, due, target], index) => (
@@ -399,11 +399,11 @@ function Overview({ onNavigate, night }: { onNavigate: (section: Section) => voi
             onMouseLeave={() => setReportHighlighted(false)}
             onFocus={() => setReportHighlighted(true)}
             onBlur={() => setReportHighlighted(false)}
-            style={{ background: reportHighlighted ? (night ? '#25365d' : '#edf3ff') : pageSurface, border: `1px solid ${reportHighlighted ? c.blue : pageBorder}`, borderRadius: 5, padding: 18, cursor: 'pointer', boxShadow: reportHighlighted ? `0 0 0 3px ${c.blue}33, 0 8px 24px rgba(49,87,213,.16)` : 'none', transition: 'all .16s ease' }}
+            style={{ background: reportHighlighted ? (night ? 'var(--teacher-surface-2)' : 'var(--teacher-primary-soft)') : pageSurface, border: `1px solid ${reportHighlighted ? c.blue : pageBorder}`, borderRadius: 5, padding: 18, cursor: 'pointer', boxShadow: reportHighlighted ? `0 0 0 3px ${c.blue}33, 0 8px 24px rgba(49,87,213,.16)` : 'none', transition: 'all .16s ease' }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <h2 style={{ margin: 0, color: pageInk, fontSize: 18, fontWeight: 500 }}>Reports Overview</h2>
-              <button type="button" onClick={() => onNavigate('reports')} style={{ border: `1px solid ${pageBorder}`, borderRadius: 6, background: night ? '#202a40' : '#fff', color: pageInk, fontSize: 10, padding: '7px 9px', cursor: 'pointer' }}>This Term ▾</button>
+              <button type="button" onClick={() => onNavigate('reports')} style={{ border: `1px solid ${pageBorder}`, borderRadius: 6, background: night ? 'var(--teacher-surface-2)' : 'var(--teacher-surface)', color: pageInk, fontSize: 10, padding: '7px 9px', cursor: 'pointer' }}>This Term ▾</button>
             </div>
             <strong style={{ display: 'block', color: pageInk, fontSize: 13, marginBottom: 8 }}>Class Performance (Avg %)</strong>
             <svg viewBox="0 0 260 178" role="img" aria-label="Class performance bar chart" style={{ width: '100%', display: 'block', overflow: 'visible' }}>
@@ -511,7 +511,7 @@ export default function Dashboard() {
     return navItems.some((item) => item.id === value) ? value : 'dashboard'
   }
   const [section, setSection] = useState<Section>(sectionFromHash)
-  const [, setMobileMenu] = useState(false)
+  const [mobileMenu, setMobileMenu] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
@@ -572,8 +572,9 @@ export default function Dashboard() {
   const currentLabel = navItems.find((item) => item.id === section)?.label ?? 'Dashboard'
 
   return (
-    <div style={{ minHeight: '100vh', background: night ? '#0d1424' : c.canvas, color: night ? '#edf2ff' : c.ink, fontFamily: 'Arial, sans-serif', display: 'flex' }}>
-      <aside style={{ width: 224, flex: '0 0 224px', height: '100vh', background: c.navy, color: '#fff', position: 'fixed', inset: '0 auto 0 0', zIndex: 30, overflowY: 'auto', overscrollBehavior: 'contain' }}>
+    <div className={`teacher-super-design${mobileMenu ? ' is-mobile-open' : ''}`} data-night={night ? 'true' : 'false'} style={{ minHeight: '100vh', background: night ? '#071120' : '#f3f5f8', color: night ? '#edf2ff' : c.ink, fontFamily: 'Inter, Arial, sans-serif', display: 'flex' }}>
+      {mobileMenu && <button type="button" className="teacher-mobile-backdrop" aria-label="Close navigation" onClick={() => setMobileMenu(false)} />}
+      <aside style={{ width: 264, flex: '0 0 264px', height: '100vh', background: night ? '#0b1f44' : '#002147', color: '#fff', position: 'fixed', inset: '0 auto 0 0', zIndex: 30, overflowY: 'auto', overscrollBehavior: 'contain' }}>
         <div style={{ minHeight: 82, display: 'flex', alignItems: 'center', padding: '0 18px', borderBottom: '1px solid rgba(255,255,255,.09)' }}><Logo /></div>
         <div style={{ padding: '20px 20px 8px', color: '#7f899d', fontSize: 9, letterSpacing: 2 }}>WORKSPACE</div>
         <nav style={{ padding: '4px 12px' }}>
@@ -582,7 +583,8 @@ export default function Dashboard() {
               type="button"
               key={item.id}
               onClick={() => navigate(item.id)}
-              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, border: 0, borderLeft: section === item.id ? `4px solid #d59b48` : '4px solid transparent', borderRadius: 5, marginBottom: 3, padding: '13px 13px', background: section === item.id ? '#3157d5' : 'transparent', color: section === item.id ? '#fff' : '#b3bccd', textAlign: 'left', cursor: 'pointer', fontSize: 14, fontWeight: section === item.id ? 800 : 500, boxShadow: section === item.id ? '0 6px 18px rgba(49,87,213,.38)' : 'none' }}
+              aria-current={section === item.id ? 'page' : undefined}
+              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, border: 0, borderLeft: section === item.id ? '4px solid #d4af37' : '4px solid transparent', borderRadius: 8, marginBottom: 3, padding: '13px 13px', background: section === item.id ? 'var(--teacher-primary)' : 'transparent', color: section === item.id ? '#fff' : (night ? '#b7c9e7' : '#abb8ce'), textAlign: 'left', cursor: 'pointer', fontSize: 14, fontWeight: section === item.id ? 800 : 500, boxShadow: section === item.id ? (night ? '0 8px 22px rgba(46,90,172,.38)' : '0 7px 18px rgba(0,33,71,.32)') : 'none' }}
             >
               <span style={{ width: 18, textAlign: 'center', color: section === item.id ? '#fff' : '#8791a5' }}>{item.icon}</span>{item.label}
             </button>
@@ -590,10 +592,11 @@ export default function Dashboard() {
         </nav>
       </aside>
 
-      <div style={{ marginLeft: 224, width: 'calc(100% - 224px)', minHeight: '100vh' }}>
-        <header style={{ height: 82, background: night ? '#111827' : 'rgba(255,255,255,.97)', color: night ? '#edf2ff' : c.ink, borderBottom: `1px solid ${night ? '#293650' : c.border}`, display: 'flex', alignItems: 'center', gap: 14, padding: '0 30px', position: 'sticky', top: 0, zIndex: 20 }}>
-          <button type="button" onClick={() => setMobileMenu((open) => !open)} style={{ display: 'none', border: 0, background: 'transparent', fontSize: 22 }}>☰</button>
+      <div style={{ marginLeft: 264, width: 'calc(100% - 264px)', minHeight: '100vh' }}>
+        <header style={{ height: 78, background: night ? '#071120' : 'rgba(255,255,255,.97)', color: night ? '#edf2ff' : c.ink, borderBottom: `1px solid ${night ? '#294879' : c.border}`, display: 'flex', alignItems: 'center', gap: 14, padding: '0 30px', position: 'sticky', top: 0, zIndex: 20 }}>
+          <button type="button" className="teacher-mobile-menu-button" onClick={() => setMobileMenu((open) => !open)} aria-expanded={mobileMenu} aria-label="Toggle navigation" style={{ display: 'none', border: 0, background: 'transparent', fontSize: 22 }}>☰</button>
           <input
+            className="teacher-search-input"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
             onKeyDown={(event) => {
@@ -619,11 +622,11 @@ export default function Dashboard() {
             <button type="button" onClick={handleLogout} title="Sign out" style={{ height: 36, border: `1px solid ${night ? '#6a4050' : c.border}`, borderRadius: 7, background: night ? '#281d31' : '#fff', color: night ? '#ff8795' : c.red, padding: '0 13px', fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', marginLeft: 10, flexShrink: 0 }}>Sign out</button>
           </div>
         </header>
-        <main style={{ padding: '24px 30px 40px' }}>
+        <main style={{ padding: '30px 34px 44px', background: night ? '#071120' : '#f3f5f8' }}>
           {section === 'dashboard' ? content : (
             <div style={{ maxWidth: 1460, margin: '0 auto' }}>
-              <h1 style={{ margin: '0 0 6px', color: night ? '#edf2ff' : c.ink, fontSize: 30, fontWeight: 500 }}>{currentLabel}</h1>
-              <p style={{ margin: '0 0 22px', color: night ? '#9ba9c4' : c.muted, fontSize: 13 }}>Home / Teacher / {currentLabel}</p>
+              <h1 style={{ margin: '0 0 6px', color: 'var(--teacher-ink)', fontSize: 30, fontWeight: 500 }}>{currentLabel}</h1>
+              <p style={{ margin: '0 0 22px', color: 'var(--teacher-muted)', fontSize: 13 }}>Home / Teacher / {currentLabel}</p>
               {content}
             </div>
           )}

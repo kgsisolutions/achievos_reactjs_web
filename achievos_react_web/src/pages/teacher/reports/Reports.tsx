@@ -1,8 +1,8 @@
-export default function Reports({ night = false }: { night?: boolean }) {
-  const ink = night ? '#edf2ff' : '#20283a'
-  const muted = night ? '#9ba9c4' : '#697386'
-  const surface = night ? '#172033' : '#fff'
-  const border = night ? '#293650' : '#e1e5ec'
+export default function Reports({}: { night?: boolean }) {
+  const ink = 'var(--teacher-ink)'
+  const muted = 'var(--teacher-muted)'
+  const surface = 'var(--teacher-surface)'
+  const border = 'var(--teacher-border)'
   const rows = [
     ['Advanced Mathematics', '32', '85%', '92%', '6'],
     ['Applied Physics', '30', '78%', '88%', '4'],
@@ -22,7 +22,7 @@ export default function Reports({ night = false }: { night?: boolean }) {
           <button type="button" onClick={() => alert('Grade report export started')} style={{ height: 34, border: `1px solid ${border}`, borderRadius: 7, background: surface, color: ink, padding: '0 10px', cursor: 'pointer' }}>Export Grades</button>
         </div>
         <table style={{ width: '100%', minWidth: 700, borderCollapse: 'collapse', color: ink }}>
-          <thead><tr>{['Course', 'Students', 'Average', 'Attendance', 'At risk'].map((head) => <th key={head} style={{ textAlign: 'left', padding: '12px 16px', background: night ? '#202a40' : '#f7f8fb', borderBottom: `1px solid ${border}`, color: muted, fontSize: 12 }}>{head}</th>)}</tr></thead>
+          <thead><tr>{['Course', 'Students', 'Average', 'Attendance', 'At risk'].map((head) => <th key={head} style={{ textAlign: 'left', padding: '12px 16px', background: 'var(--teacher-table-head)', borderBottom: `1px solid ${border}`, color: muted, fontSize: 12 }}>{head}</th>)}</tr></thead>
           <tbody>{rows.map((row) => <tr key={row[0]}>{row.map((value, index) => <td key={`${row[0]}-${index}`} style={{ padding: '13px 16px', borderBottom: `1px solid ${border}`, fontWeight: index === 0 ? 700 : 400 }}>{value}</td>)}</tr>)}</tbody>
         </table>
       </section>
