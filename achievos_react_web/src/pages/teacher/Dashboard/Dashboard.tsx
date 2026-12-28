@@ -28,6 +28,20 @@ const navItems: { id: Section; label: string; icon: string }[] = [
   { id: 'profile', label: 'Profile', icon: '○' },
 ]
 
+const pageDescriptions: Record<Section, string> = {
+  dashboard: '',
+  classes: 'Monitor section enrollment, attendance, and academic progress.',
+  students: 'Review learner records and identify students who may benefit from support.',
+  subjects: 'Manage course coverage, progress, and learning resources.',
+  'question-bank': 'Curate assessment items by course, question type, and difficulty.',
+  examinations: 'Coordinate assessments and keep examination schedules clear.',
+  attendance: 'Take and review daily attendance for each course cohort.',
+  reports: 'Compare academic outcomes, engagement, and learner support needs.',
+  notifications: 'Stay current with assessment, coursework, and class updates.',
+  performance: 'Track achievement and attendance patterns across courses.',
+  profile: 'Review your faculty details and teaching responsibilities.',
+}
+
 const c = {
   navy: '#151d2f',
   navy2: '#14233b',
@@ -606,9 +620,13 @@ export default function Dashboard() {
         </header>
         <main style={{ padding: '30px 34px 44px', background: night ? '#071120' : '#f3f5f8' }}>
           {section === 'dashboard' ? content : (
-            <div style={{ maxWidth: 1460, margin: '0 auto' }}>
-              <h1 style={{ margin: '0 0 6px', color: 'var(--teacher-ink)', fontSize: 30, fontWeight: 500 }}>{currentLabel}</h1>
-              <p style={{ margin: '0 0 22px', color: 'var(--teacher-muted)', fontSize: 13 }}>Home / Teacher / {currentLabel}</p>
+            <div className="teacher-content-page" style={{ maxWidth: 1460, margin: '0 auto' }}>
+              <header style={{ marginBottom: 22 }}>
+                <p style={{ margin: '0 0 8px', color: 'var(--teacher-primary)', fontSize: 11, fontWeight: 800, letterSpacing: '.14em', textTransform: 'uppercase' }}>Faculty workspace</p>
+                <h1 style={{ margin: 0, color: 'var(--teacher-ink)', fontSize: 28, fontWeight: 800, letterSpacing: '-.035em', lineHeight: 1.15 }}>{currentLabel}</h1>
+                <p style={{ margin: '10px 0 0', color: 'var(--teacher-muted)', fontSize: 13, lineHeight: 1.5 }}>{pageDescriptions[section]}</p>
+                <p style={{ margin: '7px 0 0', color: 'var(--teacher-muted)', fontSize: 11 }}>Home / Teacher / {currentLabel}</p>
+              </header>
               {content}
             </div>
           )}

@@ -1,46 +1,60 @@
 import { useState } from 'react'
+import { referenceCourses, referenceStudents, TeacherMetricGrid } from '../reports/Reports'
 
 type AttendanceStatus = 'Present' | 'Absent' | 'Late'
 
-const initialStudents: { name: string; initials: string; status: AttendanceStatus }[] = [
-  { name: 'Aarav Thompson', initials: 'AT', status: 'Present' },
-  { name: 'Benjamin Lee', initials: 'BL', status: 'Present' },
-  { name: 'Chloe Patel', initials: 'CP', status: 'Absent' },
-  { name: 'Daniel Kim', initials: 'DK', status: 'Present' },
-  { name: 'Emma Rodriguez', initials: 'ER', status: 'Present' },
-]
+const initialStudents: { name: string; initials: string; status: AttendanceStatus; institution: string; course: string }[] = referenceStudents.map((student) => ({
+  name: student.name,
+  initials: student.initials,
+  status: Number.parseInt(student.attendance, 10) < 88 ? 'Absent' : Number.parseInt(student.attendance, 10) < 92 ? 'Late' : 'Present',
+  institution: student.institution,
+  course: student.course,
+}))
 
 export default function Attendance({ night = false }: { night?: boolean }) {
   const [students, setStudents] = useState(initialStudents)
   const [dayOffset, setDayOffset] = useState(0)
+  const [selectedCourseCode, setSelectedCourseCode] = useState(referenceCourses[0].code)
   const ink = 'var(--teacher-ink)'
   const muted = 'var(--teacher-muted)'
   const surface = 'var(--teacher-surface)'
   const border = 'var(--teacher-border)'
 
-  const setStatus = (index: number, status: AttendanceStatus) => {
-    setStudents((current) => current.map((student, studentIndex) => (
-      studentIndex === index ? { ...student, status } : student
+  const selectedCourse = referenceCourses.find((course) => course.code === selectedCourseCode) ?? referenceCourses[0]
+  const visibleStudents = students.filter((student) => student.institution === selectedCourse.institution && student.course === selectedCourse.title)
+  const presentCount = visibleStudents.filter((student) => student.status === 'Present').length
+  const lateCount = visibleStudents.filter((student) => student.status === 'Late').length
+  const absentCount = visibleStudents.filter((student) => student.status === 'Absent').length
+  const attendanceRate = visibleStudents.length ? Math.round(((presentCount + lateCount) / visibleStudents.length) * 100) : 0
+
+  const setStatus = (name: string, status: AttendanceStatus) => {
+    setStudents((current) => current.map((student) => (
+      student.name === name ? { ...student, status } : student
     )))
   }
 
-  const selectedDate = new Date(2025, 9, 6 + dayOffset)
+  const selectedDate = new Date()
+  selectedDate.setDate(selectedDate.getDate() + dayOffset)
   const dateLabel = selectedDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
 
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 18 }}>
-        <select aria-label="Course" style={{ height: 38, minWidth: 290, borderRadius: 7, border: `1px solid ${border}`, background: surface, color: ink, padding: '0 12px' }}>
-          <option>CS50: Introduction to Computer Science</option>
-          <option>MATH 401: Advanced Mathematics</option>
-          <option>PHY 302: Applied Physics</option>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginBottom: 18 }}>
+        <select value={selectedCourseCode} onChange={(event) => setSelectedCourseCode(event.target.value)} aria-label="Course" style={{ height: 38, minWidth: 290, borderRadius: 7, border: `1px solid ${border}`, background: surface, color: ink, padding: '0 12px' }}>
+          {referenceCourses.map((course) => <option key={`${course.institution}-${course.code}`} value={course.code}>{course.code}: {course.title}</option>)}
         </select>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" onClick={() => setStudents((current) => current.map((student) => ({ ...student, status: 'Present' })))} style={{ height: 38, border: '1px solid var(--teacher-primary)', borderRadius: 7, background: surface, color: 'var(--teacher-primary)', padding: '0 12px', fontWeight: 700, cursor: 'pointer' }}>Mark All Present</button>
+          <button type="button" onClick={() => setStudents((current) => current.map((student) => student.institution === selectedCourse.institution && student.course === selectedCourse.title ? { ...student, status: 'Present' } : student))} style={{ height: 38, border: '1px solid var(--teacher-primary)', borderRadius: 7, background: surface, color: 'var(--teacher-primary)', padding: '0 12px', fontWeight: 700, cursor: 'pointer' }}>Mark All Present</button>
           <button type="button" onClick={() => alert('Attendance export started')} style={{ height: 38, border: `1px solid ${border}`, borderRadius: 7, background: surface, color: ink, padding: '0 12px', fontWeight: 700, cursor: 'pointer' }}>Export</button>
         </div>
       </div>
 
+      <TeacherMetricGrid metrics={[
+        { value: String(visibleStudents.length), label: 'Learners in sample roster', icon: 'people' },
+        { value: `${attendanceRate}%`, label: 'Present or late today', icon: 'attendance' },
+        { value: String(lateCount), label: 'Arriving late', icon: 'time' },
+        { value: String(absentCount), label: 'Absent today', icon: 'support' },
+      ]} />
       <section style={{ background: surface, border: `1px solid ${border}`, borderRadius: 8, overflow: 'hidden' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '16px 18px', borderBottom: `1px solid ${border}` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -61,7 +75,7 @@ export default function Attendance({ night = false }: { night?: boolean }) {
               </tr>
             </thead>
             <tbody>
-              {students.map((student, index) => (
+              {visibleStudents.map((student) => (
                 <tr key={student.name}>
                   <td style={{ width: 52, padding: '12px 18px', borderBottom: `1px solid ${border}` }}>
                     <span style={{ width: 28, height: 28, borderRadius: '50%', background: night ? 'var(--teacher-primary)' : 'var(--teacher-primary-soft)', color: night ? '#fff' : 'var(--teacher-primary)', display: 'grid', placeItems: 'center', fontSize: 10, fontWeight: 800 }}>{student.initials}</span>
@@ -71,7 +85,7 @@ export default function Attendance({ night = false }: { night?: boolean }) {
                     <select
                       aria-label={`${student.name} attendance status`}
                       value={student.status}
-                      onChange={(event) => setStatus(index, event.target.value as AttendanceStatus)}
+                      onChange={(event) => setStatus(student.name, event.target.value as AttendanceStatus)}
                       style={{ height: 34, minWidth: 150, border: `1px solid ${border}`, borderRadius: 6, background: surface, color: student.status === 'Absent' ? '#d55a63' : student.status === 'Late' ? '#d39a27' : '#16856b', padding: '0 9px', fontSize: 12, fontWeight: 700 }}
                     >
                       <option value="Present">● Present</option>

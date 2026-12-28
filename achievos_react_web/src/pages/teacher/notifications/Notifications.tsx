@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
+import { referenceNotifications } from '../reports/Reports'
 
 export default function Notifications({}: { night?: boolean }) {
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('All updates')
   const [selected, setSelected] = useState<number | null>(null)
   const [customAnnouncements, setCustomAnnouncements] = useState<Array<{ name: string; details?: string; term?: string }>>([])
-  const staticNotifications = [
-    ['Exam draft submitted', 'Physics Mid Term draft is ready for review.', '10 minutes ago'],
-    ['New student submission', '18 students submitted the Mathematics assignment.', '1 hour ago'],
-    ['Timetable updated', 'Class 9-A Mathematics period moved to 14:00.', 'Yesterday'],
-  ]
+  const staticNotifications = referenceNotifications
   const selectedTerm = (() => {
     try { return localStorage.getItem('sim-erp-teacher-term') || '2026–27' } catch { return '2026–27' }
   })()
@@ -35,19 +34,38 @@ export default function Notifications({}: { night?: boolean }) {
       .filter((item) => !item.term || item.term === selectedTerm)
       .map((item) => [item.name, item.details || 'Announcement', 'Just now']),
   ]
+  const getCategory = (title: string, details: string) => {
+    const text = `${title} ${details}`.toLowerCase()
+    if (/exam|midterm|assessment|schedule/.test(text)) return 'Assessments'
+    if (/assignment|problem set|problem sheet|submission|grade/.test(text)) return 'Coursework'
+    return 'Community'
+  }
+  const filteredNotifications = notifications.filter(([title, details]) => (
+    `${title} ${details}`.toLowerCase().includes(query.trim().toLowerCase())
+    && (category === 'All updates' || getCategory(title, details) === category)
+  ))
   return (
-    <section style={{ background: 'var(--teacher-surface)', border: '1px solid var(--teacher-border)', borderRadius: 8, color: 'var(--teacher-ink)' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', borderBottom: '1px solid var(--teacher-border)' }}>
-        <strong>Recent updates</strong>
+    <div>
+      <section style={{ background: 'var(--teacher-surface)', border: '1px solid var(--teacher-border)', borderRadius: 8, color: 'var(--teacher-ink)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '14px 18px', borderBottom: '1px solid var(--teacher-border)' }}>
+        <div><h2 style={{ margin: 0, fontSize: 18 }}>Recent updates</h2><p style={{ margin: '4px 0 0', color: 'var(--teacher-muted)', fontSize: 12 }}>{notifications.length} academic notifications and announcements</p></div>
         <button type="button" onClick={() => alert('All notifications marked as read')} style={{ border: 0, background: 'transparent', color: 'var(--teacher-primary)', fontWeight: 700, cursor: 'pointer' }}>Mark all read</button>
       </div>
-      {notifications.map(([title, text, time], index) => (
-        <article key={title} onMouseEnter={() => setSelected(index)} onMouseLeave={() => setSelected(null)} style={{ display: 'grid', gridTemplateColumns: '10px 1fr auto', gap: 14, padding: '18px 20px', borderBottom: index === notifications.length - 1 ? 0 : '1px solid var(--teacher-border)', background: selected === index ? 'var(--teacher-surface-2)' : 'transparent', boxShadow: selected === index ? 'inset 4px 0 var(--teacher-primary)' : 'none', cursor: 'pointer' }}>
-          <span style={{ width: 8, height: 8, marginTop: 5, borderRadius: '50%', background: index === 0 ? 'var(--teacher-primary)' : '#c8ced8' }} />
-          <div><strong style={{ color: 'var(--teacher-ink)' }}>{title}</strong><p style={{ margin: '5px 0 0', color: 'var(--teacher-muted)', fontSize: 13 }}>{text}</p></div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', padding: '12px 18px', borderBottom: '1px solid var(--teacher-border)' }}>
+        <input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search updates" placeholder="Search updates..." style={{ height: 34, minWidth: 180, flex: 1, border: '1px solid var(--teacher-border)', borderRadius: 6, background: 'var(--teacher-surface)', color: 'var(--teacher-ink)', padding: '0 10px', fontSize: 12 }} />
+        <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filter updates by category" style={{ height: 34, border: '1px solid var(--teacher-border)', borderRadius: 6, background: 'var(--teacher-surface)', color: 'var(--teacher-ink)', padding: '0 10px', fontSize: 12 }}>
+          {['All updates', 'Assessments', 'Coursework', 'Community'].map((value) => <option key={value}>{value}</option>)}
+        </select>
+      </div>
+      {filteredNotifications.map(([title, text, time], index) => (
+        <article key={`${title}-${text}-${time}`} onMouseEnter={() => setSelected(index)} onMouseLeave={() => setSelected(null)} style={{ display: 'grid', gridTemplateColumns: '10px 1fr auto', gap: 14, padding: '18px 20px', borderBottom: index === filteredNotifications.length - 1 ? 0 : '1px solid var(--teacher-border)', background: selected === index ? 'var(--teacher-primary-soft)' : 'transparent', boxShadow: selected === index ? 'inset 4px 0 var(--teacher-primary), inset 0 -1px 0 var(--teacher-primary)' : 'none', cursor: 'pointer', transition: 'background-color .16s ease, box-shadow .16s ease' }}>
+          <span style={{ width: 8, height: 8, marginTop: 5, borderRadius: '50%', background: index === 0 ? 'var(--teacher-primary)' : 'var(--teacher-primary-soft)' }} />
+          <div><div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><strong style={{ color: 'var(--teacher-ink)' }}>{title}</strong><small style={{ border: '1px solid var(--teacher-border)', borderRadius: 999, color: 'var(--teacher-muted)', padding: '2px 7px', fontSize: 10 }}>{getCategory(title, text)}</small></div><p style={{ margin: '5px 0 0', color: 'var(--teacher-muted)', fontSize: 13 }}>{text}</p></div>
           <small style={{ color: 'var(--teacher-muted)', whiteSpace: 'nowrap' }}>{time}</small>
         </article>
       ))}
-    </section>
+      {filteredNotifications.length === 0 && <div style={{ padding: 28, textAlign: 'center', color: 'var(--teacher-muted)', fontSize: 13 }}>No updates match your search and category.</div>}
+      </section>
+    </div>
   )
 }
